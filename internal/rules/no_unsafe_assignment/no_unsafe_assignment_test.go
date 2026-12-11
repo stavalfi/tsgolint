@@ -208,6 +208,21 @@ const x: { p: unknown } = { 'p': value };
 declare const value: any;
 const x: { p: unknown } = { ['p']: value };
 `},
+		{Code: `
+let tail: any[];
+const src: [number[]?] = [];
+[[...tail] = []] = src;
+`},
+		{Code: `
+let tail: any[];
+for ([...tail] of [[1, 2]]) {
+}
+`},
+		{Code: `
+declare const source: { row: [any, number] };
+let kept = 0;
+({ row: [, kept] } = source);
+`},
 	}, slices.Concat([]rule_tester.InvalidTestCase{
 		{
 			Code: "const x = 1 as any;",
@@ -247,6 +262,10 @@ class Foo {
 			Errors: []rule_tester.InvalidTestCaseError{
 				{
 					MessageId: "anyAssignment",
+					Line:      3,
+					Column:    23,
+					EndLine:   3,
+					EndColumn: 35,
 				},
 			},
 		},
@@ -563,7 +582,7 @@ class Foo {
 					{
 						MessageId: "anyAssignment",
 						Line:      9,
-						Column:    5,
+						Column:    22,
 						EndColumn: 54,
 					},
 				},
@@ -713,6 +732,61 @@ declare const value: Set<any>;
 				Tsx: true,
 				Errors: []rule_tester.InvalidTestCaseError{
 					{MessageId: "unsafeAssignment", Line: 4, Column: 9, EndColumn: 14},
+				},
+			},
+			{
+				Code: `
+declare const unsafe: any;
+let tail: any[];
+const src: [number[]?] = [];
+[[...tail] = [...unsafe]] = src;
+`,
+				Errors: []rule_tester.InvalidTestCaseError{
+					{MessageId: "unsafeArrayPattern", Line: 5, Column: 2, EndColumn: 11},
+					{MessageId: "unsafeArraySpread", Line: 5, Column: 15, EndColumn: 24},
+				},
+			},
+			{
+				Code: `
+declare const unsafe: any;
+let tail: any[];
+for ([...tail] of [[...unsafe]]) {
+}
+`,
+				Errors: []rule_tester.InvalidTestCaseError{
+					{MessageId: "unsafeArraySpread", Line: 4, Column: 21, EndColumn: 30},
+				},
+			},
+			{
+				Code: `
+declare const input: any;
+const { source:
+  alias = input } = {} as { source?: number };
+`,
+				Errors: []rule_tester.InvalidTestCaseError{
+					{MessageId: "anyAssignment", Line: 4, Column: 3, EndLine: 4, EndColumn: 16},
+				},
+			},
+			{
+				Code: `
+declare const input: any;
+class Example {
+  constructor(public value:
+    number = input) {}
+}
+`,
+				Errors: []rule_tester.InvalidTestCaseError{
+					{MessageId: "anyAssignment", Line: 4, Column: 22, EndLine: 5, EndColumn: 19},
+				},
+			},
+			{
+				Code: `
+declare const input: any;
+let counter = 0;
+const output = { first: (counter = 1), second: input };
+`,
+				Errors: []rule_tester.InvalidTestCaseError{
+					{MessageId: "anyAssignment", Line: 4, Column: 40, EndColumn: 53},
 				},
 			},
 		}))

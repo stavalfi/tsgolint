@@ -115,6 +115,8 @@ func Checker_getSignaturesOfType(recv *checker.Checker, t *checker.Type, kind ch
 func Checker_getIndexInfosOfType(recv *checker.Checker, t *checker.Type) []*checker.IndexInfo
 //go:linkname Checker_getIndexTypeOfType github.com/microsoft/typescript-go/internal/checker.(*Checker).getIndexTypeOfType
 func Checker_getIndexTypeOfType(recv *checker.Checker, t *checker.Type, keyType *checker.Type) *checker.Type
+//go:linkname Checker_getApplicableIndexInfoForName github.com/microsoft/typescript-go/internal/checker.(*Checker).getApplicableIndexInfoForName
+func Checker_getApplicableIndexInfoForName(recv *checker.Checker, t *checker.Type, name string) *checker.IndexInfo
 //go:linkname Checker_getBaseTypes github.com/microsoft/typescript-go/internal/checker.(*Checker).getBaseTypes
 func Checker_getBaseTypes(recv *checker.Checker, t *checker.Type) []*checker.Type
 //go:linkname Checker_getReturnTypeOfSignature github.com/microsoft/typescript-go/internal/checker.(*Checker).getReturnTypeOfSignature
@@ -125,6 +127,12 @@ func Checker_getApparentType(recv *checker.Checker, t *checker.Type) *checker.Ty
 func Checker_getReducedApparentType(recv *checker.Checker, t *checker.Type) *checker.Type
 //go:linkname Checker_getTypeArguments github.com/microsoft/typescript-go/internal/checker.(*Checker).getTypeArguments
 func Checker_getTypeArguments(recv *checker.Checker, t *checker.Type) []*checker.Type
+//go:linkname Checker_getConstraintTypeFromMappedType github.com/microsoft/typescript-go/internal/checker.(*Checker).getConstraintTypeFromMappedType
+func Checker_getConstraintTypeFromMappedType(recv *checker.Checker, t *checker.Type) *checker.Type
+//go:linkname Checker_getNameTypeFromMappedType github.com/microsoft/typescript-go/internal/checker.(*Checker).getNameTypeFromMappedType
+func Checker_getNameTypeFromMappedType(recv *checker.Checker, t *checker.Type) *checker.Type
+//go:linkname Checker_getTemplateTypeFromMappedType github.com/microsoft/typescript-go/internal/checker.(*Checker).getTemplateTypeFromMappedType
+func Checker_getTemplateTypeFromMappedType(recv *checker.Checker, t *checker.Type) *checker.Type
 //go:linkname Checker_getTypeFromTypeNode github.com/microsoft/typescript-go/internal/checker.(*Checker).getTypeFromTypeNode
 func Checker_getTypeFromTypeNode(recv *checker.Checker, node *ast.Node) *checker.Type
 //go:linkname Checker_isArrayType github.com/microsoft/typescript-go/internal/checker.(*Checker).isArrayType
@@ -133,6 +141,8 @@ func Checker_isArrayType(recv *checker.Checker, t *checker.Type) bool
 func Checker_isArrayOrTupleType(recv *checker.Checker, t *checker.Type) bool
 //go:linkname Checker_getDeclaredTypeOfSymbol github.com/microsoft/typescript-go/internal/checker.(*Checker).getDeclaredTypeOfSymbol
 func Checker_getDeclaredTypeOfSymbol(recv *checker.Checker, symbol *ast.Symbol) *checker.Type
+//go:linkname Checker_isGenericMappedType github.com/microsoft/typescript-go/internal/checker.(*Checker).isGenericMappedType
+func Checker_isGenericMappedType(recv *checker.Checker, t *checker.Type) bool
 //go:linkname Checker_getBaseTypeOfLiteralType github.com/microsoft/typescript-go/internal/checker.(*Checker).getBaseTypeOfLiteralType
 func Checker_getBaseTypeOfLiteralType(recv *checker.Checker, t *checker.Type) *checker.Type
 //go:linkname Checker_getUnionTypeEx github.com/microsoft/typescript-go/internal/checker.(*Checker).getUnionTypeEx

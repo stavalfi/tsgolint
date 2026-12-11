@@ -26,12 +26,12 @@ Help: Assigned value has type `any`; the target has type `any`. Use a safely typ
 ---
 
 [TestNoUnsafeAssignmentRule/invalid-3 - 1]
-Diagnostic 1: anyAssignment (3:15 - 3:34)
+Diagnostic 1: anyAssignment (3:23 - 3:34)
 Message: Unsafe assignment of an any value.
 Help: Assigned value has type `any`; the target has type `any`. Use a safely typed value or `unknown`, and narrow it before use.
    2 | class Foo {
    3 |   constructor(private a = 1 as any) {}
-     |               ~~~~~~~~~~~~~~~~~~~~
+     |                       ~~~~~~~~~~~~
    4 | }
 ---
 
@@ -488,12 +488,12 @@ Help: Assigned value has type `any`; the target has type `number`. Use a safely 
 ---
 
 [TestNoUnsafeAssignmentRule/invalid-56 - 1]
-Diagnostic 1: anyAssignment (9:5 - 9:53)
+Diagnostic 1: anyAssignment (9:22 - 9:53)
 Message: Unsafe assignment of an any value.
 Help: Assigned value has type `any`; the target has type `Bar`. Use a safely typed value or `unknown`, and narrow it before use.
    8 |   constructor(
    9 |     private readonly param: Bar = Object.create(null)
-     |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     |                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   10 |   ) {}
 ---
 
@@ -643,5 +643,65 @@ Help: Assigned value has type `Set<any>`; the target has type `Set<string>`. Use
    3 | declare const value: Set<any>;
    4 | <Foo a={value} />;
      |         ~~~~~
+   5 | 
+---
+
+[TestNoUnsafeAssignmentRule/invalid-68 - 1]
+Diagnostic 1: unsafeArrayPattern (5:2 - 5:10)
+Message: Unsafe array destructuring of an any array value.
+Help: The destructured value has type `any[]`, and this binding receives `any`. Use a safely typed source or narrow the value before destructuring it.
+   4 | const src: [number[]?] = [];
+   5 | [[...tail] = [...unsafe]] = src;
+     |  ~~~~~~~~~
+   6 | 
+
+Diagnostic 2: unsafeArraySpread (5:15 - 5:23)
+Message: Unsafe spread of an any value in an array.
+Help: The spread value has type `any`. Use a safely typed array or narrow the value before spreading it.
+   4 | const src: [number[]?] = [];
+   5 | [[...tail] = [...unsafe]] = src;
+     |               ~~~~~~~~~
+   6 | 
+---
+
+[TestNoUnsafeAssignmentRule/invalid-69 - 1]
+Diagnostic 1: unsafeArraySpread (4:21 - 4:29)
+Message: Unsafe spread of an any value in an array.
+Help: The spread value has type `any`. Use a safely typed array or narrow the value before spreading it.
+   3 | let tail: any[];
+   4 | for ([...tail] of [[...unsafe]]) {
+     |                     ~~~~~~~~~
+   5 | }
+---
+
+[TestNoUnsafeAssignmentRule/invalid-70 - 1]
+Diagnostic 1: anyAssignment (4:3 - 4:15)
+Message: Unsafe assignment of an any value.
+Help: Assigned value has type `any`; the target has type `any`. Use a safely typed value or `unknown`, and narrow it before use.
+   3 | const { source:
+   4 |   alias = input } = {} as { source?: number };
+     |   ~~~~~~~~~~~~~
+   5 | 
+---
+
+[TestNoUnsafeAssignmentRule/invalid-71 - 1]
+Diagnostic 1: anyAssignment (4:22 - 5:18)
+Message: Unsafe assignment of an any value.
+Help: Assigned value has type `any`; the target has type `number`. Use a safely typed value or `unknown`, and narrow it before use.
+   3 | class Example {
+   4 |   constructor(public value:
+     |                      ~~~~~~
+   5 |     number = input) {}
+     | ~~~~~~~~~~~~~~~~~~
+   6 | }
+---
+
+[TestNoUnsafeAssignmentRule/invalid-72 - 1]
+Diagnostic 1: anyAssignment (4:40 - 4:52)
+Message: Unsafe assignment of an any value.
+Help: Assigned value has type `any`; the target has type `any`. Use a safely typed value or `unknown`, and narrow it before use.
+   3 | let counter = 0;
+   4 | const output = { first: (counter = 1), second: input };
+     |                                        ~~~~~~~~~~~~~
    5 | 
 ---

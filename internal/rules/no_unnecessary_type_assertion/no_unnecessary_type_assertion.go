@@ -30,6 +30,12 @@ func haveSameTypeArguments(uncastArgs, castArgs []*checker.Type) bool {
 	return true
 }
 
+func hasNullableTypeFlags(t *checker.Type) bool {
+	return slices.ContainsFunc(utils.UnionTypeParts(t), func(part *checker.Type) bool {
+		return utils.IsTypeFlagSet(part, checker.TypeFlagsAny|checker.TypeFlagsUnknown|checker.TypeFlagsNull|checker.TypeFlagsUndefined|checker.TypeFlagsVoid)
+	})
+}
+
 func buildContextuallyUnnecessaryMessage(assertion core.TextRange) rule.RuleDiagnostic {
 	return rule.RuleDiagnostic{
 		Range: assertion,
@@ -273,6 +279,12 @@ var NoUnnecessaryTypeAssertionRule = rule.Rule{
 				checker.Checker_isTypeAssignableTo(ctx.TypeChecker, b, a)
 		}
 
+		hasUndefinedConstituent := func(t *checker.Type) bool {
+			return slices.ContainsFunc(utils.UnionTypeParts(t), func(part *checker.Type) bool {
+				return utils.IsTypeFlagSet(part, checker.TypeFlagsUndefined)
+			})
+		}
+
 		areUnionPartsEquivalentIgnoringUndefined := func(uncast, cast *checker.Type) bool {
 			uncastParts := utils.Set[*checker.Type]{}
 			for _, part := range utils.UnionTypeParts(uncast) {
@@ -394,8 +406,8 @@ var NoUnnecessaryTypeAssertionRule = rule.Rule{
 			}
 
 			if compilerOptions.ExactOptionalPropertyTypes.IsTrue() &&
-				utils.IsTypeFlagSet(uncast, checker.TypeFlagsUndefined) &&
-				utils.IsTypeFlagSet(cast, checker.TypeFlagsUndefined) {
+				hasUndefinedConstituent(uncast) &&
+				hasUndefinedConstituent(cast) {
 				return areUnionPartsEquivalentIgnoringUndefined(uncast, cast)
 			}
 
@@ -442,7 +454,7 @@ var NoUnnecessaryTypeAssertionRule = rule.Rule{
 					isEmptyObjectType(otherPart) &&
 					!containsTypeVariable(otherPart) {
 					constraint := checker.Checker_getBaseConstraintOfType(ctx.TypeChecker, uncast)
-					return constraint != nil && !utils.IsNullableType(ctx.TypeChecker, constraint)
+					return constraint != nil && !hasNullableTypeFlags(constraint)
 				}
 				return false
 			}
@@ -469,15 +481,7 @@ var NoUnnecessaryTypeAssertionRule = rule.Rule{
 		}
 
 		isNullableForNonNullAssertion := func(t *checker.Type) bool {
-			if utils.IsNullableType(ctx.TypeChecker, t) {
-				return true
-			}
-			for _, part := range utils.UnionTypeParts(t) {
-				if utils.IsTypeFlagSet(part, checker.TypeFlagsAny|checker.TypeFlagsUnknown|checker.TypeFlagsVoid) {
-					return true
-				}
-			}
-			return false
+			return utils.IsNullableType(ctx.TypeChecker, t) || hasNullableTypeFlags(t)
 		}
 
 		isIIFE := func(expression *ast.Node) bool {
@@ -719,6 +723,26 @@ var NoUnnecessaryTypeAssertionRule = rule.Rule{
 				parent.Name() != nil && ast.IsBindingPattern(parent.Name())
 		}
 
+		getPropertyTypeSharedByEveryMember := func(objectType *checker.Type, property *ast.Node) *checker.Type {
+			name, known := ast.TryGetTextOfPropertyName(property.Name())
+			if !known {
+				return nil
+			}
+			var shared *checker.Type
+			for _, member := range utils.UnionTypeParts(checker.Checker_GetNonNullableType(ctx.TypeChecker, objectType)) {
+				symbol := checker.Checker_getPropertyOfType(ctx.TypeChecker, member, name)
+				if symbol == nil {
+					return nil
+				}
+				propertyType := checker.Checker_getTypeOfSymbol(ctx.TypeChecker, symbol)
+				if shared != nil && !checker.Checker_isTypeIdenticalTo(ctx.TypeChecker, shared, propertyType) {
+					return nil
+				}
+				shared = propertyType
+			}
+			return shared
+		}
+
 		isPropertyInProblematicContext := func(node *ast.Node) bool {
 			parent := parentThroughParens(node)
 			if parent == nil || !ast.IsPropertyAssignment(parent) || ast.SkipParentheses(parent.Initializer()) != node {
@@ -729,6 +753,9 @@ var NoUnnecessaryTypeAssertionRule = rule.Rule{
 				return false
 			}
 			if objectContextualType := checker.Checker_getContextualType(ctx.TypeChecker, objectExpr, checker.ContextFlagsNone); objectContextualType != nil && utils.IsUnionType(objectContextualType) {
+				if sharedType := getPropertyTypeSharedByEveryMember(objectContextualType, parent); sharedType != nil {
+					return !checker.Checker_isTypeAssignableTo(ctx.TypeChecker, ctx.TypeChecker.GetTypeAtLocation(node.Expression()), sharedType)
+				}
 				propContextualType := checker.Checker_getContextualType(ctx.TypeChecker, node, checker.ContextFlagsNone)
 				if propContextualType == nil {
 					return true
@@ -821,6 +848,9 @@ var NoUnnecessaryTypeAssertionRule = rule.Rule{
 			seenFunction := false
 			for current := node.Parent; current != nil; current = current.Parent {
 				if current.Kind == ast.KindFunctionDeclaration {
+					return false
+				}
+				if (ast.IsMethodDeclaration(current) || ast.IsAccessor(current) || ast.IsConstructorDeclaration(current)) && current.Body() != nil {
 					return false
 				}
 				if ast.IsFunctionExpression(current) || ast.IsArrowFunction(current) {

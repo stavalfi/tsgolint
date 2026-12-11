@@ -1177,6 +1177,30 @@ declare const useCallback: <T extends (...args: unknown[]) => unknown>(
 useCallback<ReturnsVoid | ReturnsPromiseVoid>(async () => {});
     `},
 		{Code: `
+Promise.reject(3).finally(async () => {});
+    `},
+		{Code: `
+const f = 'finally';
+Promise.reject(3)[f](async () => {});
+    `},
+		{Code: `
+using a = {
+  [Symbol.dispose]() {},
+};
+      `},
+		{Code: `
+async function test() {
+  await using b = {
+    async [Symbol.asyncDispose]() {},
+  };
+}
+      `},
+		{Code: `
+using c = {
+  async [Symbol.asyncDispose]() {},
+};
+      `},
+		{Code: `
 declare const f: () => number | Promise<void>;
 if (f()) {
 }
@@ -1323,6 +1347,26 @@ function returned(): Promise<void> {
 }
 (sent.push('c'), pending);
     `},
+		{Code: `
+let pending: Promise<void> | undefined;
+pending = Promise.resolve();
+    `},
+		{Code: `
+declare function on(cb: () => void): void;
+declare function on(cb: () => void, label: string): void;
+declare function on(cb: () => Promise<void>, label: number): void;
+on(async () => {});
+    `},
+		{
+			Code: `
+const resource = {
+  async [Symbol.dispose]() {},
+};
+using handle = resource;
+const typed: Disposable = resource;
+      `,
+			Options: rule_tester.OptionsFromJSON[NoMisusedPromisesOptions](`{"checksVoidReturn": {"variables": false}}`),
+		},
 	}, []rule_tester.InvalidTestCase{
 		{
 			Code: `
@@ -2941,6 +2985,77 @@ const obj: O = {
 		},
 		{
 			Code: `
+type A = { f: () => void } | undefined;
+const a: A = {
+  async f() {},
+};
+      `,
+			Errors: []rule_tester.InvalidTestCaseError{
+				{
+					MessageId: "voidReturnProperty",
+					Line:      4,
+					Column:    3,
+					EndLine:   4,
+					EndColumn: 10,
+				},
+			},
+		},
+		{
+			Code: `
+interface Disposable {
+  [Symbol.dispose](): void;
+}
+
+const a = {
+  async [Symbol.dispose]() {},
+};
+const b: Disposable = a;
+      `,
+			Errors: []rule_tester.InvalidTestCaseError{
+				{
+					MessageId: "voidReturnVariable",
+					Line:      9,
+					Column:    23,
+					EndLine:   9,
+					EndColumn: 24,
+				},
+			},
+		},
+		{
+			Code: `
+using c = {
+  async [Symbol.dispose]() {},
+};
+      `,
+			Errors: []rule_tester.InvalidTestCaseError{
+				{
+					MessageId: "voidReturnVariable",
+					Line:      2,
+					Column:    11,
+					EndLine:   4,
+					EndColumn: 2,
+				},
+			},
+		},
+		{
+			Code: `
+const d = {
+  async [Symbol.dispose]() {},
+};
+using e = d;
+      `,
+			Errors: []rule_tester.InvalidTestCaseError{
+				{
+					MessageId: "voidReturnVariable",
+					Line:      5,
+					Column:    11,
+					EndLine:   5,
+					EndColumn: 12,
+				},
+			},
+		},
+		{
+			Code: `
 declare const f: () => number | Promise<number>;
 if (f()) {
 }
@@ -3313,6 +3428,45 @@ function f<T extends Promise<number> | string>(x: T | undefined) {
 					Column:    7,
 					EndLine:   3,
 					EndColumn: 8,
+				},
+			},
+		},
+		{
+			Code: `
+let pending: Promise<void> | undefined;
+if (pending = Promise.resolve()) {}
+while ((pending = Promise.resolve())) {}
+      `,
+			Errors: []rule_tester.InvalidTestCaseError{
+				{MessageId: "conditional", Line: 3, Column: 5},
+				{MessageId: "conditional", Line: 4, Column: 9},
+			},
+		},
+		{
+			Code: `
+declare const x: { finally(cb: () => void): void };
+x.finally(async () => {});
+      `,
+			Errors: []rule_tester.InvalidTestCaseError{
+				{MessageId: "voidReturnArgument", Line: 3},
+			},
+		},
+		{
+			Code: `
+const handlers: { run: () => void } = {
+  run:
+    async function () {
+      return 1;
+    },
+};
+      `,
+			Errors: []rule_tester.InvalidTestCaseError{
+				{
+					MessageId: "voidReturnProperty",
+					Line:      3,
+					Column:    3,
+					EndLine:   4,
+					EndColumn: 20,
 				},
 			},
 		},

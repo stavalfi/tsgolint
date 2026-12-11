@@ -391,7 +391,7 @@ var NoMisusedPromisesRule = rule.Rule{
 			node *ast.Expression,
 			isTestExpr bool,
 		) {
-			if node == nil || ast.IsAssignmentExpression(node, false) {
+			if node == nil {
 				return
 			}
 			// prevent checking the same node multiple times
@@ -439,27 +439,12 @@ var NoMisusedPromisesRule = rule.Rule{
 			return checker.Checker_getPropertyOfType(ctx.TypeChecker, t, memberName)
 		}
 
-		// Synthesizing signatures for a union constraint can cause exponential intersections of callback parameters.
-		var visitFunctionTypeParts func(*checker.Type, func(*checker.Type) bool) bool
-		visitFunctionTypeParts = func(t *checker.Type, visit func(*checker.Type) bool) bool {
-			t = checker.Checker_getReducedApparentType(ctx.TypeChecker, t)
-			if utils.IsUnionType(t) {
-				for _, part := range t.Types() {
-					if !visitFunctionTypeParts(part, visit) {
-						return false
-					}
-				}
-				return true
-			}
-			return visit(t)
-		}
-
 		isVoidReturningFunctionType := func(
 			node *ast.Node,
 			t *checker.Type,
 		) bool {
 			hadVoidReturn := false
-			if !visitFunctionTypeParts(t, func(part *checker.Type) bool {
+			if !utils.VisitFunctionTypeParts(ctx.TypeChecker, t, func(part *checker.Type) bool {
 				for _, sig := range utils.GetCallSignatures(ctx.TypeChecker, part) {
 					returnType := checker.Checker_getReturnTypeOfSignature(ctx.TypeChecker, sig)
 					// If a certain positional argument accepts both thenable and void returns,
@@ -546,7 +531,7 @@ var NoMisusedPromisesRule = rule.Rule{
 			node *ast.Node,
 			t *checker.Type,
 		) bool {
-			return !visitFunctionTypeParts(t, func(t *checker.Type) bool {
+			return !utils.VisitFunctionTypeParts(ctx.TypeChecker, t, func(t *checker.Type) bool {
 				return !anySignatureIsThenableType(node, t)
 			})
 		}
@@ -691,20 +676,33 @@ var NoMisusedPromisesRule = rule.Rule{
 				return true
 			})
 
+			voidReturnIndices = slices.DeleteFunc(voidReturnIndices, func(index int) bool {
+				return slices.Contains(thenableReturnIndices, index)
+			})
 			for _, index := range thenableReturnIndices {
-				at := slices.Index(voidReturnIndices, index)
-				if at >= 0 {
-					voidReturnIndices = slices.Delete(voidReturnIndices, at, at+1)
-					delete(voidReturnExpectations, index)
-				}
+				delete(voidReturnExpectations, index)
 			}
 
 			return voidReturnIndices, voidReturnExpectations
 		}
 
+		isPromiseFinallyMethod := func(node *ast.Node) bool {
+			callee := ast.SkipParentheses(node.Expression())
+			if !ast.IsAccessExpression(callee) || (callee != node.Expression() && ast.IsOptionalChain(callee)) {
+				return false
+			}
+			name, ok := utils.GetStaticMemberAccessValue(ctx.TypeChecker, callee)
+			return ok && name == "finally" &&
+				utils.IsPromiseLike(ctx.Program, ctx.TypeChecker, utils.GetConstrainedTypeAtLocation(ctx.TypeChecker, callee.Expression()))
+		}
+
 		checkArguments := func(
 			node *ast.Expression,
 		) {
+			if ast.IsCallExpression(node) && isPromiseFinallyMethod(node) {
+				return
+			}
+
 			voidArgs, expectations := voidFunctionArguments(node)
 			if len(voidArgs) == 0 {
 				return
@@ -826,7 +824,13 @@ var NoMisusedPromisesRule = rule.Rule{
 				if objType == nil {
 					return
 				}
-				propertySymbol := checker.Checker_getPropertyOfType(ctx.TypeChecker, objType, node.Name().Text())
+				var propertySymbol *ast.Symbol
+				for _, part := range utils.UnionTypeParts(objType) {
+					propertySymbol = checker.Checker_getPropertyOfType(ctx.TypeChecker, part, node.Name().Text())
+					if propertySymbol != nil {
+						break
+					}
+				}
 				if propertySymbol == nil {
 					return
 				}
@@ -969,10 +973,49 @@ var NoMisusedPromisesRule = rule.Rule{
 			}
 		}
 
+		hasDisposeMemberMatching := func(
+			node *ast.Node,
+			t *checker.Type,
+			matches func(node *ast.Node, t *checker.Type) bool,
+		) bool {
+			for _, part := range utils.UnionTypeParts(checker.Checker_getApparentType(ctx.TypeChecker, t)) {
+				symbol := utils.GetWellKnownSymbolPropertyOfType(part, "dispose", ctx.TypeChecker)
+				if symbol != nil && matches(node, ctx.TypeChecker.GetTypeOfSymbolAtLocation(symbol, node)) {
+					return true
+				}
+			}
+			return false
+		}
+
 		checkVariableDeclaration := func(node *ast.VariableDeclaration) {
-			if node.Initializer == nil ||
-				node.Type == nil {
+			if node.Initializer == nil {
 				return
+			}
+
+			initializerDisposeReturnsThenable := func() bool {
+				return hasDisposeMemberMatching(
+					node.Initializer,
+					ctx.TypeChecker.GetTypeAtLocation(node.Initializer),
+					isThenableReturningFunctionType,
+				)
+			}
+
+			if ast.IsVarUsing(node.AsNode()) && initializerDisposeReturnsThenable() {
+				reportNode(node.Initializer, buildVoidReturnVariableMessage(), nil)
+			}
+
+			if node.Type == nil {
+				return
+			}
+
+			varType := ctx.TypeChecker.GetTypeAtLocation(node.Name())
+			if hasDisposeMemberMatching(node.Name(), varType, isVoidReturningFunctionType) &&
+				initializerDisposeReturnsThenable() {
+				reportNode(
+					node.Initializer,
+					buildVoidReturnVariableMessage(),
+					&voidExpectation{declaration: node.AsNode(), t: varType},
+				)
 			}
 
 			// syntactically ignore some known-good cases to avoid touching type info
@@ -980,7 +1023,6 @@ var NoMisusedPromisesRule = rule.Rule{
 				return
 			}
 
-			varType := ctx.TypeChecker.GetTypeAtLocation(node.Name())
 			if !isVoidReturningFunctionType(node.Initializer, varType) {
 				return
 			}

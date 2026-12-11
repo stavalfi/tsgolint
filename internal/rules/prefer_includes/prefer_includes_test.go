@@ -134,6 +134,24 @@ func TestPreferIncludesRule(t *testing.T) {
         /a\\\d/.test(body);
       }
     `},
+		{Code: `
+      let re = /abc/;
+      re = /xyz/;
+      export const found = re.test('xyz');
+    `},
+		{Code: `
+      const re = new RegExp('abc', 'i');
+      function matches(s: string) {
+        return re.test(s);
+      }
+    `},
+		{Code: `
+      declare const flags: string;
+      const re = new RegExp('abc', flags);
+      function matches(s: string) {
+        return re.test(s);
+      }
+    `},
 	}, []rule_tester.InvalidTestCase{
 		{
 			Code: `
@@ -1342,6 +1360,19 @@ func TestPreferIncludesRule(t *testing.T) {
 				{MessageId: "preferIncludes", Line: 4, Column: 11},
 				{MessageId: "preferIncludes", Line: 5, Column: 11},
 				{MessageId: "preferIncludes", Line: 6, Column: 11},
+			},
+		},
+		{
+			Code: `
+        let re = /abc/;
+        export const found = re.test('xyz');
+      `,
+			Output: []string{`
+        let re = /abc/;
+        export const found = 'xyz'.includes('abc');
+      `},
+			Errors: []rule_tester.InvalidTestCaseError{
+				{MessageId: "preferStringIncludes", Line: 3, Column: 30},
 			},
 		},
 	})

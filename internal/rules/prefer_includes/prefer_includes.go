@@ -174,6 +174,10 @@ var PreferIncludesRule = rule.Rule{
 				return ""
 			}
 
+			if len(args) > 1 && (args[1].Kind != ast.KindStringLiteral || args[1].AsStringLiteral().Text != "") {
+				return ""
+			}
+
 			pattern := args[0].AsStringLiteral().Text
 
 			// Reject non-literal patterns before compiling them.
@@ -190,32 +194,18 @@ var PreferIncludesRule = rule.Rule{
 
 		// Resolve pattern from variable: const p = /bar/; p.test(...) -> "bar"
 		resolveVariablePattern := func(node *ast.Node) string {
-			if !ast.IsIdentifier(node) {
-				return ""
-			}
-
-			symbol := ctx.TypeChecker.GetSymbolAtLocation(node)
-			if symbol == nil || symbol.ValueDeclaration == nil {
-				return ""
-			}
-
-			valueDecl := symbol.ValueDeclaration
-			if valueDecl.Kind != ast.KindVariableDeclaration {
-				return ""
-			}
-
-			varDecl := valueDecl.AsVariableDeclaration()
-			if varDecl.Initializer == nil {
+			initializer := utils.GetConstantVariableInitializer(ctx.TypeChecker, node)
+			if initializer == nil {
 				return ""
 			}
 
 			// Try regex literal: const p = /bar/
-			if pattern := extractRegexLiteralPattern(varDecl.Initializer); pattern != "" {
+			if pattern := extractRegexLiteralPattern(initializer); pattern != "" {
 				return pattern
 			}
 
 			// Try RegExp constructor: const p = new RegExp('bar')
-			return extractRegExpConstructorPattern(varDecl.Initializer)
+			return extractRegExpConstructorPattern(initializer)
 		}
 
 		// Resolve a regex pattern from a node, handling:

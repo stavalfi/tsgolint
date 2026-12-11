@@ -117,6 +117,10 @@ this code has trailing whitespace: ${` + "`" + `    ` + "`" + `}
     ` + "`" + `;
     `},
 		{Code: "`this code has trailing whitespace with a windows \\\r new line: ${' '}\r\n`;"},
+		{Code: "`this code has trailing whitespace with a CR new line: ${' '}\r`;"},
+		{Code: "`this code has trailing whitespace with a LF new line: ${' '}\n`;"},
+		{Code: "`this code has trailing whitespace with a LS new line: ${' '}\u2028`;"},
+		{Code: "`this code has trailing whitespace with a PS new line: ${' '}\u2029`;"},
 		{Code: `
 ` + "`" + `trailing position interpolated empty string also makes whitespace clear    ${''}
 ` + "`" + `;
@@ -182,6 +186,10 @@ type Foo =
 ` + "`" + `;
     `},
 		{Code: "type Foo = `this code has trailing whitespace with a windows \\\r new line: ${` `}\r\n`;"},
+		{Code: "type Foo = `this code has trailing whitespace with a CR new line: ${` `}\r`;"},
+		{Code: "type Foo = `this code has trailing whitespace with a LF new line: ${` `}\n`;"},
+		{Code: "type Foo = `this code has trailing whitespace with a LS new line: ${` `}\u2028`;"},
+		{Code: "type Foo = `this code has trailing whitespace with a PS new line: ${` `}\u2029`;"},
 		{Code: "type Foo = `${'foo' | 'bar' | null}`;"},
 		{Code: `
 type StringOrNumber = string | number;
@@ -254,6 +262,14 @@ function foo<T extends string>() {
 }
     `},
 		{Code: "type T<A extends string> = `${A}`;"},
+		{Code: "declare const a: string, b: string;\nconst out = `${a + /* keep this spelling */ b}`;"},
+		{Code: "declare const b: string;\nconst out = `x${`a${/* comment */ b}`}`;"},
+		{Code: "const out = `${String({ /* comment */ })}`;"},
+		{Code: "type Out = `${'a' | /* comment */ 'b'}`;"},
+		{Code: "declare const s: string;\nconst out = `\\\n${s}`;"},
+		{Code: "declare const s: string;\nconst out = `${s}\\\n`;"},
+		{Code: "type Out = `\\\n${string}`;"},
+		{Code: "const out = `n=${/* comment */ (1)}`;"},
 	}, []rule_tester.InvalidTestCase{
 		{
 			Code:   "`${1}`;",
@@ -351,6 +367,10 @@ function foo<T extends string>() {
 			Errors: []rule_tester.InvalidTestCaseError{
 				{
 					MessageId: "noUnnecessaryTemplateExpression",
+					Line:      1,
+					Column:    2,
+					EndLine:   1,
+					EndColumn: 14,
 				},
 			},
 		},
@@ -359,6 +379,10 @@ function foo<T extends string>() {
 			Errors: []rule_tester.InvalidTestCaseError{
 				{
 					MessageId: "noUnnecessaryTemplateExpression",
+					Line:      1,
+					Column:    6,
+					EndLine:   1,
+					EndColumn: 12,
 					Suggestions: []rule_tester.InvalidTestCaseSuggestion{
 						{MessageId: "suggestRemove", Output: "'a';"},
 					},
@@ -370,6 +394,10 @@ function foo<T extends string>() {
 			Errors: []rule_tester.InvalidTestCaseError{
 				{
 					MessageId: "noUnnecessaryTemplateExpression",
+					Line:      1,
+					Column:    6,
+					EndLine:   1,
+					EndColumn: 12,
 					Suggestions: []rule_tester.InvalidTestCaseSuggestion{
 						{MessageId: "suggestRemove", Output: "\"a\";"},
 					},
@@ -1771,6 +1799,46 @@ export {};
 					},
 				},
 			},
+		},
+		{
+			Code:   "const out = `x${`\\t`}\n`;",
+			Output: []string{"const out = `x\\t\n`;"},
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "noUnnecessaryTemplateExpression"}},
+		},
+		{
+			Code:   "type Out = `x${`\\t`}\n`;",
+			Output: []string{"type Out = `x\\t\n`;"},
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "noUnnecessaryTemplateExpression"}},
+		},
+		{
+			Code:   "declare const a: string, b: string;\nconst out = `${a + `//${b}`}`;",
+			Output: []string{"declare const a: string, b: string;\nconst out = a + `//${b}`;"},
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "noUnnecessaryTemplateExpression"}},
+		},
+		{
+			Code:   "declare const s: string;\nconst out = `${\n  s\n}`;",
+			Output: []string{"declare const s: string;\nconst out = s;"},
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "noUnnecessaryTemplateExpression", Line: 3, Column: 1, EndLine: 4, EndColumn: 1}},
+		},
+		{
+			Code:   "const out = `n=${(1)}`;",
+			Output: []string{"const out = `n=1`;"},
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "noUnnecessaryTemplateExpression"}},
+		},
+		{
+			Code:   "const out = `n=${((undefined))}`;",
+			Output: []string{"const out = `n=undefined`;"},
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "noUnnecessaryTemplateExpression"}},
+		},
+		{
+			Code:   "const out = `n=${(`a${'b'}`)}`;",
+			Output: []string{"const out = `n=a${'b'}`;", "const out = `n=ab`;"},
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "noUnnecessaryTemplateExpression"}, {MessageId: "noUnnecessaryTemplateExpression"}},
+		},
+		{
+			Code:   "type Out = `n=${('a' )}`;",
+			Output: []string{"type Out = `n=a`;"},
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "noUnnecessaryTemplateExpression"}},
 		},
 	})
 }

@@ -1589,6 +1589,33 @@ export function chip(el: HTMLElement) {
 declare const nullable: string | null;
 const satisfying = { value: nullable! } satisfies { value: string | null };
 satisfying.value.toUpperCase();`},
+		{
+			Code: `
+interface Frozen {
+  inner: { readonly name: string };
+}
+interface Mutable {
+  inner: { name: string };
+}
+declare const input: Frozen | undefined;
+const output = input as Mutable | undefined;
+if (output) output.inner.name = 'new';
+`,
+			TSConfig: "./tsconfig.exactOptionalPropertyTypes.json",
+		},
+		{Code: `
+type Present<T> = T & {};
+export function present<T extends unknown>(value: T) {
+  return value as Present<T>;
+}
+export const checked: {} = present(null);
+`},
+		{Code: `
+function narrow(value: string | number | undefined, fallback: string) {
+  value = (value as 'x') || fallback;
+  return value.length;
+}
+`},
 	}, []rule_tester.InvalidTestCase{
 		{
 			Code:   "const foo = <3>3;",
@@ -4887,6 +4914,86 @@ const value = f('value') as string;`,
 					MessageId: "contextuallyInferredTypeArguments",
 				},
 			},
+		},
+		{
+			Code: `function narrow(value: string | undefined, fallback: string) {
+  value = (value as 'x') ?? fallback;
+  return value.length;
+}`,
+			Output: []string{`function narrow(value: string | undefined, fallback: string) {
+  value = (value) ?? fallback;
+  return value.length;
+}`},
+			Errors: []rule_tester.InvalidTestCaseError{
+				{
+					MessageId: "contextuallyUnnecessary",
+					Line:      2,
+					Column:    12,
+					EndLine:   2,
+					EndColumn: 24,
+				},
+			},
+		},
+		{
+			Code: `
+const x: { kind: 'a'; p: string | number } | { kind: 'b'; p: string | number } = {
+  kind: 'a',
+  p: 'x' as any,
+};
+`,
+			Output: []string{`
+const x: { kind: 'a'; p: string | number } | { kind: 'b'; p: string | number } = {
+  kind: 'a',
+  p: 'x',
+};
+`},
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "contextuallyUnnecessary", Line: 4}},
+		},
+		{
+			Code: `
+declare function register<T>(x: T): void;
+declare function consume(x: number): void;
+register({
+  run() {
+    consume(1 as any);
+  },
+});
+`,
+			Output: []string{`
+declare function register<T>(x: T): void;
+declare function consume(x: number): void;
+register({
+  run() {
+    consume(1);
+  },
+});
+`},
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "contextuallyUnnecessary", Line: 6}},
+		},
+		{
+			Code: `
+declare function register<T>(x: T): void;
+declare function consume(x: number): void;
+register(
+  class {
+    constructor() {
+      consume(1 as any);
+    }
+  },
+);
+`,
+			Output: []string{`
+declare function register<T>(x: T): void;
+declare function consume(x: number): void;
+register(
+  class {
+    constructor() {
+      consume(1);
+    }
+  },
+);
+`},
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "contextuallyUnnecessary", Line: 7}},
 		},
 	})
 }

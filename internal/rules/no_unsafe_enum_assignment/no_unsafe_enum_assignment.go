@@ -12,7 +12,7 @@ import (
 var NoUnsafeEnumAssignmentRule = rule.Rule{
 	Name: "no-unsafe-enum-assignment",
 	Run: func(ctx rule.RuleContext, options any) rule.RuleListeners {
-		c := &enumTypeChecker{checker: ctx.TypeChecker, genericTypes: make(map[*checker.Type]bool), mismatches: make(map[typePair]bool)}
+		c := &enumTypeChecker{checker: ctx.TypeChecker, genericTypes: make(map[*checker.Type]bool), mismatches: make(map[typePair]bool), alignedTargets: make(map[typePair]bool)}
 		checked := make(map[*ast.Node]bool)
 		report := func(node *ast.Node, messageID string, types []*checker.Type) {
 			var description string
@@ -31,8 +31,9 @@ var NoUnsafeEnumAssignmentRule = rule.Rule{
 			case "unsafeEnumReturn":
 				description = "The value returned here does not have a shared enum type with the expected enum %s."
 			}
+			node = ast.SkipParentheses(node)
 			reportRange := utils.TrimNodeTextRange(ctx.SourceFile, node)
-			if ast.IsParameterDeclaration(node) {
+			if ast.IsParameterDeclaration(node) || ast.IsBindingElement(node) {
 				reportRange = reportRange.WithPos(utils.TrimNodeTextRange(ctx.SourceFile, node.Name()).Pos())
 			}
 			ctx.ReportRange(reportRange, rule.RuleMessage{Id: messageID, Description: fmt.Sprintf(description, names)})
@@ -186,11 +187,7 @@ var NoUnsafeEnumAssignmentRule = rule.Rule{
 				memberName := ""
 				nameKnown := false
 				if ast.IsComputedPropertyName(name) {
-					t := ctx.TypeChecker.GetTypeAtLocation(name.Expression())
-					if utils.IsTypeFlagSet(t, checker.TypeFlagsStringLiteral|checker.TypeFlagsNumberLiteral) {
-						memberName = fmt.Sprint(t.AsLiteralType().Value())
-						nameKnown = true
-					}
+					memberName, nameKnown = utils.GetStaticStringValue(ctx.TypeChecker, name.Expression())
 				} else if ast.IsIdentifier(name) || ast.IsStringLiteral(name) || ast.IsNumericLiteral(name) {
 					memberName = name.Text()
 					nameKnown = true
@@ -328,7 +325,9 @@ var NoUnsafeEnumAssignmentRule = rule.Rule{
 				for _, declaration := range symbol.Declarations {
 					receivers = append(receivers, mappedKeyConstraintTypes(ctx.TypeChecker, declaration)...)
 				}
-				if len(receivers) == 0 {
+				if !utils.Some(receivers, func(receiver *checker.Type) bool {
+					return len(utils.GetEnumTypes(ctx.TypeChecker, receiver)) > 0
+				}) {
 					return
 				}
 				sender := ctx.TypeChecker.GetTypeAtLocation(expr.ArgumentExpression)

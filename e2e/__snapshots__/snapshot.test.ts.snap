@@ -375,13 +375,13 @@ exports[`TSGoLint E2E Snapshot Tests > should generate consistent diagnostics sn
     "file_path": "fixtures/basic/rules/no-base-to-string/index.ts",
     "kind": 0,
     "message": {
-      "description": "'({})' will use Object's default stringification format ('[object Object]') when stringified.",
+      "description": "'{}' will use Object's default stringification format ('[object Object]') when stringified.",
       "help": "Consider picking a property (e.g. \`user.name\`), using a formatter (or \`JSON.stringify\`), or implementing a custom \`toString()\`/\`toLocaleString()\` on the type.",
       "id": "baseToString",
     },
     "range": {
-      "end": 106,
-      "pos": 102,
+      "end": 105,
+      "pos": 103,
     },
     "rule": "no-base-to-string",
   },
@@ -389,13 +389,13 @@ exports[`TSGoLint E2E Snapshot Tests > should generate consistent diagnostics sn
     "file_path": "fixtures/basic/rules/no-base-to-string/index.ts",
     "kind": 0,
     "message": {
-      "description": "'({foo: 'bar'})' will use Object's default stringification format ('[object Object]') when stringified.",
+      "description": "'{foo: 'bar'}' will use Object's default stringification format ('[object Object]') when stringified.",
       "help": "Consider picking a property (e.g. \`user.name\`), using a formatter (or \`JSON.stringify\`), or implementing a custom \`toString()\`/\`toLocaleString()\` on the type.",
       "id": "baseToString",
     },
     "range": {
-      "end": 133,
-      "pos": 119,
+      "end": 132,
+      "pos": 120,
     },
     "rule": "no-base-to-string",
   },
@@ -403,13 +403,13 @@ exports[`TSGoLint E2E Snapshot Tests > should generate consistent diagnostics sn
     "file_path": "fixtures/basic/rules/no-base-to-string/index.ts",
     "kind": 0,
     "message": {
-      "description": "'({foo: 'bar'})' will use Object's default stringification format ('[object Object]') when stringified.",
+      "description": "'{foo: 'bar'}' will use Object's default stringification format ('[object Object]') when stringified.",
       "help": "Consider picking a property (e.g. \`user.name\`), using a formatter (or \`JSON.stringify\`), or implementing a custom \`toString()\`/\`toLocaleString()\` on the type.",
       "id": "baseToString",
     },
     "range": {
-      "end": 160,
-      "pos": 146,
+      "end": 159,
+      "pos": 147,
     },
     "rule": "no-base-to-string",
   },
@@ -601,6 +601,44 @@ exports[`TSGoLint E2E Snapshot Tests > should generate consistent diagnostics sn
     "range": {
       "end": 90,
       "pos": 87,
+    },
+    "rule": "no-duplicate-type-constituents",
+  },
+  {
+    "file_path": "fixtures/basic/rules/no-duplicate-type-constituents/index.ts",
+    "fixes": [
+      {
+        "range": {
+          "end": 154,
+          "pos": 141,
+        },
+        "text": "",
+      },
+      {
+        "range": {
+          "end": 140,
+          "pos": 139,
+        },
+        "text": "",
+      },
+    ],
+    "kind": 0,
+    "labeled_ranges": [
+      {
+        "label": "Type '{ a: string }' is first declared here.",
+        "range": {
+          "end": 138,
+          "pos": 125,
+        },
+      },
+    ],
+    "message": {
+      "description": "Intersection type constituent is duplicated with  { a: string }.",
+      "id": "duplicate",
+    },
+    "range": {
+      "end": 154,
+      "pos": 141,
     },
     "rule": "no-duplicate-type-constituents",
   },
@@ -1019,7 +1057,7 @@ exports[`TSGoLint E2E Snapshot Tests > should generate consistent diagnostics sn
     },
     "range": {
       "end": 264,
-      "pos": 261,
+      "pos": 262,
     },
     "rule": "require-await",
     "suggestions": [
@@ -3708,7 +3746,7 @@ exports[`TSGoLint E2E Snapshot Tests > should generate consistent diagnostics sn
     },
     "range": {
       "end": 216,
-      "pos": 213,
+      "pos": 214,
     },
     "rule": "require-await",
     "suggestions": [
@@ -3965,12 +4003,12 @@ exports[`TSGoLint E2E Snapshot Tests > should generate consistent diagnostics sn
     "file_path": "fixtures/basic/rules/switch-exhaustiveness-check/index.ts",
     "kind": 0,
     "message": {
-      "description": "Function 'handleStatus' expected a return value.",
-      "id": "missingReturnValue",
+      "description": "Expected to return a value at the end of function 'handleStatus'.",
+      "id": "missingReturn",
     },
     "range": {
-      "end": 337,
-      "pos": 125,
+      "end": 146,
+      "pos": 134,
     },
     "rule": "consistent-return",
   },
@@ -4482,7 +4520,7 @@ exports[`TSGoLint E2E Snapshot Tests > should generate consistent diagnostics sn
     },
     "range": {
       "end": 264,
-      "pos": 261,
+      "pos": 262,
     },
     "rule": "require-await",
     "suggestions": [
@@ -4841,7 +4879,7 @@ exports[`TSGoLint E2E Snapshot Tests > should generate consistent diagnostics sn
     },
     "range": {
       "end": 264,
-      "pos": 261,
+      "pos": 262,
     },
     "rule": "require-await",
     "suggestions": [
@@ -5200,7 +5238,7 @@ exports[`TSGoLint E2E Snapshot Tests > should generate consistent diagnostics sn
     },
     "range": {
       "end": 264,
-      "pos": 261,
+      "pos": 262,
     },
     "rule": "require-await",
     "suggestions": [
@@ -5559,7 +5597,7 @@ exports[`TSGoLint E2E Snapshot Tests > should generate consistent diagnostics sn
     },
     "range": {
       "end": 264,
-      "pos": 261,
+      "pos": 262,
     },
     "rule": "require-await",
     "suggestions": [

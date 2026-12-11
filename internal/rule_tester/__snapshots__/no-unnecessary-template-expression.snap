@@ -61,26 +61,26 @@ Message: Template literal expression is unnecessary and can be simplified.
 ---
 
 [TestNoUnnecessaryTemplateExpressionRule/invalid-8 - 1]
-Diagnostic 1: noUnnecessaryTemplateExpression (1:2 - 1:11)
+Diagnostic 1: noUnnecessaryTemplateExpression (1:8 - 1:11)
 Message: Template literal expression is unnecessary and can be simplified.
    1 | `${    'a'    }`;
-     |  ~~~~~~~~~~
+     |        ~~~~
   Suggestion 1: [suggestRemove] Remove the template literal.
 ---
 
 [TestNoUnnecessaryTemplateExpressionRule/invalid-9 - 1]
-Diagnostic 1: noUnnecessaryTemplateExpression (1:2 - 1:11)
+Diagnostic 1: noUnnecessaryTemplateExpression (1:8 - 1:11)
 Message: Template literal expression is unnecessary and can be simplified.
    1 | `${    "a"    }`;
-     |  ~~~~~~~~~~
+     |        ~~~~
   Suggestion 1: [suggestRemove] Remove the template literal.
 ---
 
 [TestNoUnnecessaryTemplateExpressionRule/invalid-10 - 1]
-Diagnostic 1: noUnnecessaryTemplateExpression (1:2 - 1:17)
+Diagnostic 1: noUnnecessaryTemplateExpression (1:8 - 1:17)
 Message: Template literal expression is unnecessary and can be simplified.
    1 | `${    'a' + 'b'    }`;
-     |  ~~~~~~~~~~~~~~~~
+     |        ~~~~~~~~~~
 ---
 
 [TestNoUnnecessaryTemplateExpressionRule/invalid-11 - 1]
@@ -924,11 +924,11 @@ Message: Template literal expression is unnecessary and can be simplified.
 ---
 
 [TestNoUnnecessaryTemplateExpressionRule/invalid-104 - 1]
-Diagnostic 1: noUnnecessaryTemplateExpression (3:10 - 3:21)
+Diagnostic 1: noUnnecessaryTemplateExpression (3:15 - 3:21)
 Message: Template literal expression is unnecessary and can be simplified.
    2 |         declare const string: 'a';
    3 |         `${   string   }`;
-     |          ~~~~~~~~~~~~
+     |               ~~~~~~~
    4 |       
   Suggestion 1: [suggestRemove] Remove the template literal.
 ---
@@ -1107,4 +1107,70 @@ Message: Template literal expression is unnecessary and can be simplified.
      |              ~~~~~
    6 | label = 'guest';
   Suggestion 1: [suggestRemove] Remove the template literal.
+---
+
+[TestNoUnnecessaryTemplateExpressionRule/invalid-126 - 1]
+Diagnostic 1: noUnnecessaryTemplateExpression (1:15 - 1:21)
+Message: Template literal expression is unnecessary and can be simplified.
+   1 | const out = `x${`\t`}
+     |               ~~~~~~~
+   2 | `;
+---
+
+[TestNoUnnecessaryTemplateExpressionRule/invalid-127 - 1]
+Diagnostic 1: noUnnecessaryTemplateExpression (1:14 - 1:20)
+Message: Template literal expression is unnecessary and can be simplified.
+   1 | type Out = `x${`\t`}
+     |              ~~~~~~~
+   2 | `;
+---
+
+[TestNoUnnecessaryTemplateExpressionRule/invalid-128 - 1]
+Diagnostic 1: noUnnecessaryTemplateExpression (2:14 - 2:28)
+Message: Template literal expression is unnecessary and can be simplified.
+   1 | declare const a: string, b: string;
+   2 | const out = `${a + `//${b}`}`;
+     |              ~~~~~~~~~~~~~~~
+---
+
+[TestNoUnnecessaryTemplateExpressionRule/invalid-129 - 1]
+Diagnostic 1: noUnnecessaryTemplateExpression (3:3 - 3:4)
+Message: Template literal expression is unnecessary and can be simplified.
+   2 | const out = `${
+   3 |   s
+     |   ~
+   4 | }`;
+---
+
+[TestNoUnnecessaryTemplateExpressionRule/invalid-130 - 1]
+Diagnostic 1: noUnnecessaryTemplateExpression (1:16 - 1:21)
+Message: Template literal expression is unnecessary and can be simplified.
+   1 | const out = `n=${(1)}`;
+     |                ~~~~~~
+---
+
+[TestNoUnnecessaryTemplateExpressionRule/invalid-131 - 1]
+Diagnostic 1: noUnnecessaryTemplateExpression (1:16 - 1:31)
+Message: Template literal expression is unnecessary and can be simplified.
+   1 | const out = `n=${((undefined))}`;
+     |                ~~~~~~~~~~~~~~~~
+---
+
+[TestNoUnnecessaryTemplateExpressionRule/invalid-132 - 1]
+Diagnostic 1: noUnnecessaryTemplateExpression (1:16 - 1:29)
+Message: Template literal expression is unnecessary and can be simplified.
+   1 | const out = `n=${(`a${'b'}`)}`;
+     |                ~~~~~~~~~~~~~~
+
+Diagnostic 2: noUnnecessaryTemplateExpression (1:21 - 1:26)
+Message: Template literal expression is unnecessary and can be simplified.
+   1 | const out = `n=${(`a${'b'}`)}`;
+     |                     ~~~~~~
+---
+
+[TestNoUnnecessaryTemplateExpressionRule/invalid-133 - 1]
+Diagnostic 1: noUnnecessaryTemplateExpression (1:15 - 1:23)
+Message: Template literal expression is unnecessary and can be simplified.
+   1 | type Out = `n=${('a' )}`;
+     |               ~~~~~~~~~
 ---

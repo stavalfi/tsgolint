@@ -69,6 +69,41 @@ func TestDotNotation(t *testing.T) {
 			Code:    "\nclass Example {\n  private _a = 0;\n  public get prot(): number {\n    return this._a;\n  }\n  protected set prot(v: number) {\n    this._a = v;\n  }\n\n  private _b = 0;\n  public get priv(): number {\n    return this._b;\n  }\n  private set priv(v: number) {\n    this._b = v;\n  }\n}\n\ndeclare const obj: Example;\n\nobj['prot'] = 1;\nobj['priv'] = 1;",
 			Options: rule_tester.OptionsFromJSON[DotNotationOptions]("{\"allowPrivateClassPropertyAccess\":true,\"allowProtectedClassPropertyAccess\":true}"),
 		},
+		{
+			Code:    "\nclass X {\n  private priv_prop = 123;\n}\n\nconst x = new X();\nx[('priv_prop')] = 123;\n      ",
+			Options: rule_tester.OptionsFromJSON[DotNotationOptions]("{\"allowPrivateClassPropertyAccess\":true}"),
+		},
+		{
+			Code:    "\ndeclare const dict: { [k: `key_${string}`]: number };\ndict['key_item'];\n      ",
+			Options: rule_tester.OptionsFromJSON[DotNotationOptions]("{\"allowIndexSignaturePropertyAccess\":true}"),
+		},
+		// https://github.com/oxc-project/tsrs/issues/1254
+		// `x.a` is TS4111 whenever an index signature applies to "a", including
+		// key types that are intersections such as type-fest's `LiteralUnion`.
+		{
+			Code:     "\ndeclare const plain: Record<string, number>;\nplain['a'];\n      ",
+			TSConfig: "tsconfig.noPropertyAccessFromIndexSignature.json",
+		},
+		{
+			Code:     "\ndeclare const intersection: Record<string & {}, number>;\nintersection['a'];\n      ",
+			TSConfig: "tsconfig.noPropertyAccessFromIndexSignature.json",
+		},
+		{
+			Code:     "\ndeclare const literalUnion: Record<'known' | (string & {}), number>;\nliteralUnion['a'];\n      ",
+			TSConfig: "tsconfig.noPropertyAccessFromIndexSignature.json",
+		},
+		{
+			Code:    "\ndeclare const intersection: Record<string & {}, number>;\nintersection['a'];\n      ",
+			Options: rule_tester.OptionsFromJSON[DotNotationOptions]("{\"allowIndexSignaturePropertyAccess\":true}"),
+		},
+		{
+			Code:     "\ndeclare const union: Record<string & {}, number> | Record<'known' | (string & {}), boolean>;\nunion['a'];\n      ",
+			TSConfig: "tsconfig.noPropertyAccessFromIndexSignature.json",
+		},
+		{
+			Code:     "\ndeclare const both: { known: number } & Record<string & {}, number>;\nboth['a'];\n      ",
+			TSConfig: "tsconfig.noPropertyAccessFromIndexSignature.json",
+		},
 	}, []rule_tester.InvalidTestCase{
 		{
 			Code:    "\nclass X {\n  private priv_prop = 123;\n}\n\nconst x = new X();\nx['priv_prop'] = 123;\n      ",
@@ -275,6 +310,58 @@ func TestDotNotation(t *testing.T) {
 			Code:    "\nclass Example {\n  private _a = 0;\n  public get prot(): number {\n    return this._a;\n  }\n  protected set prot(v: number) {\n    this._a = v;\n  }\n}\n\ndeclare const obj: Example;\n\nobj['prot'];",
 			Options: rule_tester.OptionsFromJSON[DotNotationOptions]("{\"allowProtectedClassPropertyAccess\":true}"),
 			Output:  []string{"\nclass Example {\n  private _a = 0;\n  public get prot(): number {\n    return this._a;\n  }\n  protected set prot(v: number) {\n    this._a = v;\n  }\n}\n\ndeclare const obj: Example;\n\nobj.prot;"},
+			Errors: []rule_tester.InvalidTestCaseError{
+				{MessageId: "useDot"},
+			},
+		},
+		{
+			Code:   "const obj = { name: 'ok' };\nobj[((\"name\"))];\nobj[(`name`)];",
+			Output: []string{"const obj = { name: 'ok' };\nobj.name;\nobj.name;"},
+			Errors: []rule_tester.InvalidTestCaseError{
+				{MessageId: "useDot", Line: 2, Column: 7},
+				{MessageId: "useDot", Line: 3, Column: 6},
+			},
+		},
+		{
+			Code:   "\ndeclare const target: any;\ntarget['name'];\n      ",
+			Output: []string{"\ndeclare const target: any;\ntarget.name;\n      "},
+			Errors: []rule_tester.InvalidTestCaseError{
+				{MessageId: "useDot"},
+			},
+			TSConfig: "tsconfig.noPropertyAccessFromIndexSignature.json",
+		},
+		// A declared property is not an index signature access, even when the
+		// object also has an index signature with an intersection key type.
+		{
+			Code:   "\ndeclare const literalUnion: Record<'known' | (string & {}), number>;\nliteralUnion['known'];\n      ",
+			Output: []string{"\ndeclare const literalUnion: Record<'known' | (string & {}), number>;\nliteralUnion.known;\n      "},
+			Errors: []rule_tester.InvalidTestCaseError{
+				{MessageId: "useDot"},
+			},
+			TSConfig: "tsconfig.noPropertyAccessFromIndexSignature.json",
+		},
+		{
+			Code:   "\ndeclare const both: { known: number } & Record<string & {}, number>;\nboth['known'];\n      ",
+			Output: []string{"\ndeclare const both: { known: number } & Record<string & {}, number>;\nboth.known;\n      "},
+			Errors: []rule_tester.InvalidTestCaseError{
+				{MessageId: "useDot"},
+			},
+			TSConfig: "tsconfig.noPropertyAccessFromIndexSignature.json",
+		},
+		// No index signature applies to "a" here ("a" is not assignable to the
+		// key type), so `x.a` is not TS4111 and the access is reported.
+		{
+			Code:   "\ndeclare const branded: Record<string & { __brand: 'x' }, number>;\nbranded['a'];\n      ",
+			Output: []string{"\ndeclare const branded: Record<string & { __brand: 'x' }, number>;\nbranded.a;\n      "},
+			Errors: []rule_tester.InvalidTestCaseError{
+				{MessageId: "useDot"},
+			},
+			TSConfig: "tsconfig.noPropertyAccessFromIndexSignature.json",
+		},
+		{
+			Code:    "\ndeclare const dict: { [k: `key_${string}`]: number };\ndict['other'];\n      ",
+			Output:  []string{"\ndeclare const dict: { [k: `key_${string}`]: number };\ndict.other;\n      "},
+			Options: rule_tester.OptionsFromJSON[DotNotationOptions]("{\"allowIndexSignaturePropertyAccess\":true}"),
 			Errors: []rule_tester.InvalidTestCaseError{
 				{MessageId: "useDot"},
 			},

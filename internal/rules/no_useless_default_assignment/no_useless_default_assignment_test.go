@@ -199,6 +199,28 @@ func TestNoUselessDefaultAssignmentRule(t *testing.T) {
 			Code: "\n      function f(this: void, { bar = 42 }: { bar?: number }) {\n        return bar;\n      }\n    ",
 		},
 		{
+			Code: `
+interface Fn {
+  (value: string): void;
+  (): void;
+}
+const fn: Fn = (value = 'default') => {
+  return value;
+};
+    `,
+		},
+		{
+			Code: `
+interface Fn {
+  (value: string): void;
+  (value?: string): void;
+}
+const fn: Fn = (value = 'default') => {
+  return value;
+};
+    `,
+		},
+		{
 			Code: `declare const commands: [string, ...string[]];
 const [cmd, arg = 'run'] = commands;`,
 		},
@@ -224,6 +246,29 @@ const [first, second = 'fallback'] = x;`,
 		{
 			Code: `declare const x: [...string[], number | undefined, boolean];
 const [first = 'fallback'] = x;`,
+		},
+		{
+			Code: `
+declare const data: { x: number };
+let x: number | undefined;
+x = undefined;
+({ x = 1 } = data);
+[x = 1] = [2];
+      `,
+		},
+		{
+			Code: `
+const measure = (text: string, letterSpacing = 0): number => text.length + letterSpacing;
+const byInitializer: { readonly measure: typeof measure } = {
+  measure: (text, letterSpacing = 0) => text.length + letterSpacing,
+};
+      `,
+		},
+		{
+			Code: `
+const measure = (letterSpacing = 0, text: string): number => text.length + letterSpacing;
+const byInitializer: typeof measure = (letterSpacing = 0, text) => text.length + letterSpacing;
+      `,
 		},
 	}, []rule_tester.InvalidTestCase{
 		{
@@ -656,6 +701,65 @@ const [head, first = 'fallback'] = x;`,
 const [head, first] = x;`,
 				}},
 			}},
+		},
+		{
+			Code: `
+declare const data: { x?: number; y?: number };
+let x: number | undefined;
+({ x = undefined } = data);
+({ y: x = undefined } = data);
+[x = undefined] = [undefined];
+      `,
+			Errors: []rule_tester.InvalidTestCaseError{
+				{
+					MessageId: "uselessUndefined",
+					Line:      4,
+					Column:    8,
+					EndColumn: 17,
+					Suggestions: []rule_tester.InvalidTestCaseSuggestion{{
+						MessageId: "removeDefaultAssignment",
+						Output: `
+declare const data: { x?: number; y?: number };
+let x: number | undefined;
+({ x } = data);
+({ y: x = undefined } = data);
+[x = undefined] = [undefined];
+      `,
+					}},
+				},
+				{
+					MessageId: "uselessUndefined",
+					Line:      5,
+					Column:    11,
+					EndColumn: 20,
+					Suggestions: []rule_tester.InvalidTestCaseSuggestion{{
+						MessageId: "removeDefaultAssignment",
+						Output: `
+declare const data: { x?: number; y?: number };
+let x: number | undefined;
+({ x = undefined } = data);
+({ y: x } = data);
+[x = undefined] = [undefined];
+      `,
+					}},
+				},
+				{
+					MessageId: "uselessUndefined",
+					Line:      6,
+					Column:    6,
+					EndColumn: 15,
+					Suggestions: []rule_tester.InvalidTestCaseSuggestion{{
+						MessageId: "removeDefaultAssignment",
+						Output: `
+declare const data: { x?: number; y?: number };
+let x: number | undefined;
+({ x = undefined } = data);
+({ y: x = undefined } = data);
+[x] = [undefined];
+      `,
+					}},
+				},
+			},
 		},
 	})
 }

@@ -1289,6 +1289,31 @@ isString('falafel');
       `,
 			Options: NoUnnecessaryConditionOptions{CheckTypePredicates: true},
 		},
+		{
+			Code: `
+declare function isStringOrNumber(x: unknown): x is string | number;
+declare const s: string | number | bigint;
+if (isStringOrNumber(s)) {
+}
+      `,
+			Options: NoUnnecessaryConditionOptions{CheckTypePredicates: true},
+		},
+		{
+			Code: `
+interface Wider {
+  a: string;
+}
+interface Narrower {
+  a: string;
+  b: number;
+}
+declare function isNarrower(x: unknown): x is Narrower;
+declare const w: Wider;
+if (isNarrower(w)) {
+}
+      `,
+			Options: NoUnnecessaryConditionOptions{CheckTypePredicates: true},
+		},
 		// Mapped types
 		{Code: `
 type A = { [name in Lowercase<string>]?: A };
@@ -1516,6 +1541,48 @@ assertSecond(...[], true);
 			Code: `function _foo<T>(value: T) {
 	if (typeof value === 'object' && value !== null) { console.log('foo'); }
 }`,
+		},
+		{
+			Code: `
+const get: () => void = () => 10;
+const y = get() ?? 42;
+      `,
+		},
+		{
+			Code: `
+const pred = (x: number): x is number => x > 0;
+[1, -1].filter(pred);
+      `,
+			Options: NoUnnecessaryConditionOptions{CheckTypePredicates: true},
+		},
+		{
+			Code: `
+function test<T>(x: T | { second: number }) {
+  return x ? 1 : 0;
+}
+      `,
+		},
+		{
+			Code: `
+function test(obj: { value: unknown }) {
+  if (typeof obj['value'] === 'string') {
+    return obj['value'] ?? 'fallback';
+  }
+}
+      `,
+		},
+		{
+			Code: `
+declare const x: { a: { b: number } } | undefined;
+x?.['a']?.b;
+x?.[` + "`a`" + `]?.b;
+      `,
+		},
+		{
+			Code: `
+declare const rows: { x: { y: { z: number } } }[];
+rows[0]?.x.y?.z;
+      `,
 		},
 	}, []rule_tester.InvalidTestCase{
 		// Basic always truthy/falsy cases
@@ -3067,6 +3134,50 @@ isString('fa' + 'lafel');
 			Options: NoUnnecessaryConditionOptions{CheckTypePredicates: true},
 			Errors:  []rule_tester.InvalidTestCaseError{{MessageId: "typeGuardAlreadyIsType"}},
 		},
+		{
+			Code: `
+declare function isStringOrNumber(x: unknown): x is string | number;
+declare const s: string;
+if (isStringOrNumber(s)) {
+}
+      `,
+			Options: NoUnnecessaryConditionOptions{CheckTypePredicates: true},
+			Errors:  []rule_tester.InvalidTestCaseError{{MessageId: "typeGuardAlreadyIsType", Line: 4}},
+		},
+		{
+			Code: `
+interface Wider {
+  a: string;
+}
+interface Narrower {
+  a: string;
+  b?: number;
+}
+declare function isWider(x: unknown): x is Wider;
+declare const n: Narrower;
+if (isWider(n)) {
+}
+      `,
+			Options: NoUnnecessaryConditionOptions{CheckTypePredicates: true},
+			Errors:  []rule_tester.InvalidTestCaseError{{MessageId: "typeGuardAlreadyIsType", Line: 11}},
+		},
+		{
+			Code: `
+interface Wider {
+  a: string;
+}
+interface Narrower {
+  a: string;
+  b?: number;
+}
+declare function isNarrower(x: unknown): x is Narrower;
+declare const w: Wider;
+if (isNarrower(w)) {
+}
+      `,
+			Options: NoUnnecessaryConditionOptions{CheckTypePredicates: true},
+			Errors:  []rule_tester.InvalidTestCaseError{{MessageId: "typeGuardAlreadyIsType", Line: 11}},
+		},
 
 		// "Branded" types - always falsy/truthy
 		{
@@ -3541,6 +3652,139 @@ function test<T>(a: T extends string ? 'a' : 'b') {
 }
       `,
 			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "neverNullish", Line: 3, Column: 10, EndLine: 3, EndColumn: 11}},
+		},
+		{
+			Code: `
+declare const x: null | undefined;
+const y = x ?? 42;
+      `,
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "alwaysNullish", Line: 3, Column: 11, EndLine: 3, EndColumn: 12}},
+		},
+		{
+			Code: `
+declare function lookup(k: string): undefined;
+declare function lookup(k: number): { x: number };
+lookup('a')?.x;
+lookup(1)?.x;
+      `,
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "neverOptionalChain", Line: 5, Suggestions: []rule_tester.InvalidTestCaseSuggestion{{MessageId: "suggestRemoveOptionalChain", Output: `
+declare function lookup(k: string): undefined;
+declare function lookup(k: number): { x: number };
+lookup('a')?.x;
+lookup(1).x;
+      `}}}},
+		},
+		{
+			Code: `
+[1].filter((): boolean => true);
+[1].filter(function (): boolean {
+  return false;
+});
+[1].filter(x => {
+  if (x) {
+  }
+  return true;
+});
+      `,
+			Errors: []rule_tester.InvalidTestCaseError{
+				{MessageId: "alwaysTruthy", Line: 2, Column: 27, EndLine: 2, EndColumn: 31},
+				{MessageId: "alwaysFalsy", Line: 4, Column: 10, EndLine: 4, EndColumn: 15},
+				{MessageId: "alwaysTruthyFunc", Line: 6, Column: 12, EndLine: 10, EndColumn: 2},
+			},
+		},
+		{
+			Code: `
+declare function mixed(x: string): false;
+declare function mixed(x: number): boolean;
+[1, -1].filter(mixed);
+declare function never(x: string): false;
+declare function never(x: number): 0;
+[1, -1].filter(never);
+      `,
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "alwaysFalsyFunc", Line: 7, Column: 16, EndLine: 7, EndColumn: 21}},
+		},
+		{
+			Code: `
+function test<T extends { first: number }>(x: T | { second: number }) {
+  return x ? 1 : 0;
+}
+`,
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "alwaysTruthy", Line: 3}},
+		},
+		{
+			Code: `
+function test(box: { item?: { n: number } }) {
+  if (box.item) {
+    return box?.item?.n;
+  }
+}
+`,
+			Errors: []rule_tester.InvalidTestCaseError{
+				{MessageId: "neverOptionalChain", Line: 4, Suggestions: []rule_tester.InvalidTestCaseSuggestion{{MessageId: "suggestRemoveOptionalChain", Output: `
+function test(box: { item?: { n: number } }) {
+  if (box.item) {
+    return box?.item.n;
+  }
+}
+`}}},
+				{MessageId: "neverOptionalChain", Line: 4, Suggestions: []rule_tester.InvalidTestCaseSuggestion{{MessageId: "suggestRemoveOptionalChain", Output: `
+function test(box: { item?: { n: number } }) {
+  if (box.item) {
+    return box.item?.n;
+  }
+}
+`}}},
+			},
+		},
+		{
+			Code: `
+function test(o: { 0: { x: number } } | null, k: 0) {
+  return o?.[k]?.x;
+}
+`,
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "neverOptionalChain", Line: 3, Suggestions: []rule_tester.InvalidTestCaseSuggestion{{MessageId: "suggestRemoveOptionalChain", Output: `
+function test(o: { 0: { x: number } } | null, k: 0) {
+  return o?.[k].x;
+}
+`}}}},
+		},
+		{
+			Code: `
+declare const known: { item: { n: number } };
+known['item']?.n;
+`,
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "neverOptionalChain", Line: 3, Suggestions: []rule_tester.InvalidTestCaseSuggestion{{MessageId: "suggestRemoveOptionalChain", Output: `
+declare const known: { item: { n: number } };
+known['item'].n;
+`}}}},
+		},
+		{
+			Code: `
+declare const value: true;
+if ((
+  value
+)) {
+}
+`,
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "alwaysTruthy", Line: 4, Column: 3}},
+		},
+		{
+			Code: `
+declare function assertsStringOrNumber(x: unknown): asserts x is string | number;
+declare const s: string;
+assertsStringOrNumber(s);
+`,
+			Options: NoUnnecessaryConditionOptions{CheckTypePredicates: true},
+			Errors:  []rule_tester.InvalidTestCaseError{{MessageId: "typeGuardAlreadyIsType", Line: 4}},
+		},
+		{
+			Code: `
+function test(path: ` + "`/${string}`" + `) {
+  if (path) {
+  }
+}
+`,
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "alwaysTruthy", Line: 3}},
 		},
 	})
 }
