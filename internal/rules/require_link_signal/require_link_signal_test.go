@@ -13,7 +13,7 @@ interface AbortSignal { aborted: boolean }
 interface Promise<T> {}
 declare function fetch(url: string, init?: { signal?: AbortSignal }): Promise<unknown>;
 declare abstract class Base {
-  protected linkSignal(options: { signal: AbortSignal }): AbortSignal;
+  protected linkSignal(options: { callerSignal: AbortSignal }): AbortSignal;
 }
 `
 
@@ -23,14 +23,14 @@ func TestRequireLinkSignal(t *testing.T) {
 		{Code: stub + `
 class A extends Base {
   run({ signal }: { signal: AbortSignal }): void {
-    const linked = super.linkSignal({ signal });
+    const linked = super.linkSignal({ callerSignal: signal });
     fetch("x", { signal: linked });
   }
 }`},
 		{Code: stub + `
 class A extends Base {
   run(options: { signal: AbortSignal }): void {
-    fetch("x", { signal: super.linkSignal({ signal: options.signal }) });
+    fetch("x", { signal: super.linkSignal({ callerSignal: options.signal }) });
   }
 }`},
 		// No `linkSignal` to reach: the class does not inherit it.
@@ -45,8 +45,8 @@ function run({ signal }: { signal: AbortSignal }): void { fetch("x", { signal })
 		// An async method reads the linked `signal` its first statement declared.
 		{Code: stub + `
 class A extends Base {
-  async run({ signal: callerSignal }: { signal: AbortSignal }): Promise<void> {
-    const signal = super.linkSignal({ signal: callerSignal });
+  async run({ callerSignal }: { callerSignal: AbortSignal }): Promise<void> {
+    const signal = super.linkSignal({ callerSignal });
     await fetch("x", { signal });
   }
 }`},
@@ -58,7 +58,7 @@ class A extends Base {
 }`,
 			Output: []string{stub + `
 class A extends Base {
-  run({ signal }: { signal: AbortSignal }): void { fetch("x", { signal: super.linkSignal({ signal }) }); }
+  run({ signal }: { signal: AbortSignal }): void { fetch("x", { signal: super.linkSignal({ callerSignal: signal }) }); }
 }`},
 			Errors: []rule_tester.InvalidTestCaseError{
 				{MessageId: "requireLinkSignal", Line: 10, Column: 65, EndLine: 10, EndColumn: 71},
@@ -71,7 +71,7 @@ class A extends Base {
 }`,
 			Output: []string{stub + `
 class A extends Base {
-  run({ signal: renamed }: { signal: AbortSignal }): void { fetch("x", { signal: super.linkSignal({ signal: renamed }) }); }
+  run({ signal: renamed }: { signal: AbortSignal }): void { fetch("x", { signal: super.linkSignal({ callerSignal: renamed }) }); }
 }`},
 			Errors: []rule_tester.InvalidTestCaseError{
 				{MessageId: "requireLinkSignal", Line: 10, Column: 82, EndLine: 10, EndColumn: 89},
@@ -84,7 +84,7 @@ class A extends Base {
 }`,
 			Output: []string{stub + `
 class A extends Base {
-  run(abort: AbortSignal): void { const alias = super.linkSignal({ signal: abort }); fetch("x", { signal: alias }); }
+  run(abort: AbortSignal): void { const alias = super.linkSignal({ callerSignal: abort }); fetch("x", { signal: alias }); }
 }`},
 			Errors: []rule_tester.InvalidTestCaseError{
 				{MessageId: "requireLinkSignal", Line: 10, Column: 49, EndLine: 10, EndColumn: 54},
@@ -97,7 +97,7 @@ class A extends Base {
 }`,
 			Output: []string{stub + `
 class A extends Base {
-  run(options: { signal: AbortSignal }): void { fetch("x", { signal: super.linkSignal({ signal: options.signal }) }); }
+  run(options: { signal: AbortSignal }): void { fetch("x", { signal: super.linkSignal({ callerSignal: options.signal }) }); }
 }`},
 			Errors: []rule_tester.InvalidTestCaseError{
 				{MessageId: "requireLinkSignal", Line: 10, Column: 70, EndLine: 10, EndColumn: 84},
@@ -123,7 +123,7 @@ class A extends Base {
 }`,
 			Output: []string{stub + `
 class A extends Base {
-  #run({ signal }: { signal: AbortSignal }): void { fetch("x", { signal: super.linkSignal({ signal }) }); }
+  #run({ signal }: { signal: AbortSignal }): void { fetch("x", { signal: super.linkSignal({ callerSignal: signal }) }); }
 }`},
 			Errors: []rule_tester.InvalidTestCaseError{
 				{MessageId: "requireLinkSignal", Line: 10, Column: 66, EndLine: 10, EndColumn: 72},
@@ -135,8 +135,8 @@ class A extends Base {
 			Code: stub + `
 declare function use(options: { callerSignal: AbortSignal }): Promise<void>;
 class A extends Base {
-  async run({ signal: callerSignal }: { signal: AbortSignal }): Promise<void> {
-    const signal = super.linkSignal({ signal: callerSignal });
+  async run({ callerSignal }: { callerSignal: AbortSignal }): Promise<void> {
+    const signal = super.linkSignal({ callerSignal });
     await fetch("x", { signal: callerSignal });
     await use({ callerSignal });
   }
@@ -144,8 +144,8 @@ class A extends Base {
 			Output: []string{stub + `
 declare function use(options: { callerSignal: AbortSignal }): Promise<void>;
 class A extends Base {
-  async run({ signal: callerSignal }: { signal: AbortSignal }): Promise<void> {
-    const signal = super.linkSignal({ signal: callerSignal });
+  async run({ callerSignal }: { callerSignal: AbortSignal }): Promise<void> {
+    const signal = super.linkSignal({ callerSignal });
     await fetch("x", { signal });
     await use({ callerSignal: signal });
   }

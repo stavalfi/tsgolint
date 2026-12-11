@@ -2,7 +2,7 @@
 [TestRequireLinkSignal/invalid-0 - 1]
 Diagnostic 1: requireLinkSignal (10:65 - 10:70)
 Message: `signal` is the caller's signal only — it ignores this instance being closed.
-Help: Use `super.linkSignal({ signal: signal })` instead.
+Help: Use `super.linkSignal({ callerSignal: signal })` instead.
    9 | class A extends Base {
   10 |   run({ signal }: { signal: AbortSignal }): void { fetch("x", { signal }); }
      |                                                                 ~~~~~~
@@ -12,7 +12,7 @@ Help: Use `super.linkSignal({ signal: signal })` instead.
 [TestRequireLinkSignal/invalid-1 - 1]
 Diagnostic 1: requireLinkSignal (10:82 - 10:88)
 Message: `renamed` is the caller's signal only — it ignores this instance being closed.
-Help: Use `super.linkSignal({ signal: renamed })` instead.
+Help: Use `super.linkSignal({ callerSignal: renamed })` instead.
    9 | class A extends Base {
   10 |   run({ signal: renamed }: { signal: AbortSignal }): void { fetch("x", { signal: renamed }); }
      |                                                                                  ~~~~~~~
@@ -22,7 +22,7 @@ Help: Use `super.linkSignal({ signal: renamed })` instead.
 [TestRequireLinkSignal/invalid-2 - 1]
 Diagnostic 1: requireLinkSignal (10:49 - 10:53)
 Message: `abort` is the caller's signal only — it ignores this instance being closed.
-Help: Use `super.linkSignal({ signal: abort })` instead.
+Help: Use `super.linkSignal({ callerSignal: abort })` instead.
    9 | class A extends Base {
   10 |   run(abort: AbortSignal): void { const alias = abort; fetch("x", { signal: alias }); }
      |                                                 ~~~~~
@@ -32,7 +32,7 @@ Help: Use `super.linkSignal({ signal: abort })` instead.
 [TestRequireLinkSignal/invalid-3 - 1]
 Diagnostic 1: requireLinkSignal (10:70 - 10:83)
 Message: `options.signal` is the caller's signal only — it ignores this instance being closed.
-Help: Use `super.linkSignal({ signal: options.signal })` instead.
+Help: Use `super.linkSignal({ callerSignal: options.signal })` instead.
    9 | class A extends Base {
   10 |   run(options: { signal: AbortSignal }): void { fetch("x", { signal: options.signal }); }
      |                                                                      ~~~~~~~~~~~~~~
@@ -42,7 +42,7 @@ Help: Use `super.linkSignal({ signal: options.signal })` instead.
 [TestRequireLinkSignal/invalid-4 - 1]
 Diagnostic 1: requireLinkSignal (10:75 - 10:79)
 Message: `abort` is the caller's signal only — it ignores this instance being closed.
-Help: Use `super.linkSignal({ signal: abort })` instead.
+Help: Use `super.linkSignal({ callerSignal: abort })` instead.
    9 | class A extends Base {
   10 |   run(abort: AbortSignal): void { function inner() { fetch("x", { signal: abort }); } inner(); }
      |                                                                           ~~~~~
@@ -52,7 +52,7 @@ Help: Use `super.linkSignal({ signal: abort })` instead.
 [TestRequireLinkSignal/invalid-5 - 1]
 Diagnostic 1: requireLinkSignal (10:66 - 10:71)
 Message: `signal` is the caller's signal only — it ignores this instance being closed.
-Help: Use `super.linkSignal({ signal: signal })` instead.
+Help: Use `super.linkSignal({ callerSignal: signal })` instead.
    9 | class A extends Base {
   10 |   #run({ signal }: { signal: AbortSignal }): void { fetch("x", { signal }); }
      |                                                                  ~~~~~~
@@ -62,15 +62,15 @@ Help: Use `super.linkSignal({ signal: signal })` instead.
 [TestRequireLinkSignal/invalid-6 - 1]
 Diagnostic 1: requireLinkSignal (13:32 - 13:43)
 Message: `callerSignal` is the caller's signal only — it ignores this instance being closed.
-Help: Use `super.linkSignal({ signal: callerSignal })` instead.
-  12 |     const signal = super.linkSignal({ signal: callerSignal });
+Help: Use `super.linkSignal({ callerSignal })` instead.
+  12 |     const signal = super.linkSignal({ callerSignal });
   13 |     await fetch("x", { signal: callerSignal });
      |                                ~~~~~~~~~~~~
   14 |     await use({ callerSignal });
 
 Diagnostic 2: requireLinkSignal (14:17 - 14:28)
 Message: `callerSignal` is the caller's signal only — it ignores this instance being closed.
-Help: Use `super.linkSignal({ signal: callerSignal })` instead.
+Help: Use `super.linkSignal({ callerSignal })` instead.
   13 |     await fetch("x", { signal: callerSignal });
   14 |     await use({ callerSignal });
      |                 ~~~~~~~~~~~~
@@ -80,7 +80,7 @@ Help: Use `super.linkSignal({ signal: callerSignal })` instead.
 [TestRequireLinkSignal/invalid-7 - 1]
 Diagnostic 1: requireLinkSignal (11:32 - 11:45)
 Message: `options.signal` is the caller's signal only — it ignores this instance being closed.
-Help: Use `super.linkSignal({ signal: options.signal })` instead.
+Help: Use `super.linkSignal({ callerSignal: options.signal })` instead.
   10 |   async run(options: { signal: AbortSignal }): Promise<void> {
   11 |     await fetch("x", { signal: options.signal });
      |                                ~~~~~~~~~~~~~~

@@ -2,7 +2,7 @@
 [TestLinkSignalFirstStatement/invalid-0 - 1]
 Diagnostic 1: linkSignalFirst (10:9 - 10:11)
 Message: An async method links the caller's signal once, as its first statement, so nothing below it can run after this instance was closed.
-Help: Start the body with `const signal = super.linkSignal({ signal: callerSignal });` and use `signal` below it.
+Help: Start the body with `const signal = super.linkSignal({ callerSignal });` and use `signal` below it.
    9 | class A extends Base {
   10 |   async run({ signal }: { signal: AbortSignal }): Promise<void> {
      |         ~~~
@@ -12,55 +12,55 @@ Help: Start the body with `const signal = super.linkSignal({ signal: callerSigna
 [TestLinkSignalFirstStatement/invalid-1 - 1]
 Diagnostic 1: linkSignalFirst (10:9 - 10:11)
 Message: An async method links the caller's signal once, as its first statement, so nothing below it can run after this instance was closed.
-Help: Start the body with `const signal = super.linkSignal({ signal: callerSignal });` and use `signal` below it.
+Help: Start the body with `const signal = super.linkSignal({ callerSignal });` and use `signal` below it.
    9 | class A extends Base {
   10 |   async run({ signal }: { signal: AbortSignal }): Promise<void> {
      |         ~~~
-  11 |     await fetch("x", { signal: super.linkSignal({ signal }) });
+  11 |     await fetch("x", { signal: super.linkSignal({ callerSignal: signal }) });
 
-Diagnostic 2: linkSignalTwice (11:32 - 11:59)
+Diagnostic 2: linkSignalTwice (11:32 - 11:73)
 Message: The caller's signal is linked by the first statement already; linking it again wraps it twice.
 Help: Use `signal` instead.
   10 |   async run({ signal }: { signal: AbortSignal }): Promise<void> {
-  11 |     await fetch("x", { signal: super.linkSignal({ signal }) });
-     |                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  11 |     await fetch("x", { signal: super.linkSignal({ callerSignal: signal }) });
+     |                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   12 |   }
 ---
 
 [TestLinkSignalFirstStatement/invalid-2 - 1]
-Diagnostic 1: linkSignalFirst (11:5 - 11:51)
+Diagnostic 1: linkSignalFirst (11:5 - 11:65)
 Message: An async method links the caller's signal once, as its first statement, so nothing below it can run after this instance was closed.
-Help: Start the body with `const signal = super.linkSignal({ signal: callerSignal });` and use `signal` below it.
+Help: Start the body with `const signal = super.linkSignal({ callerSignal });` and use `signal` below it.
   10 |   async run({ signal }: { signal: AbortSignal }): Promise<void> {
-  11 |     const anySignal = super.linkSignal({ signal });
-     |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  11 |     const anySignal = super.linkSignal({ callerSignal: signal });
+     |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   12 |     await fetch("x", { signal: anySignal });
 ---
 
 [TestLinkSignalFirstStatement/invalid-3 - 1]
-Diagnostic 1: linkSignalFirst (12:5 - 12:64)
+Diagnostic 1: linkSignalFirst (12:5 - 12:70)
 Message: An async method links the caller's signal once, as its first statement, so nothing below it can run after this instance was closed.
-Help: Start the body with `const signal = super.linkSignal({ signal: options.signal });` and use `signal` below it.
+Help: Start the body with `const signal = super.linkSignal({ callerSignal: options.signal });` and use `signal` below it.
   11 |     const url = "x";
-  12 |     const signal = super.linkSignal({ signal: options.signal });
-     |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  12 |     const signal = super.linkSignal({ callerSignal: options.signal });
+     |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   13 |     await fetch(url, { signal });
 ---
 
 [TestLinkSignalFirstStatement/invalid-4 - 1]
-Diagnostic 1: linkSignalFirst (12:5 - 12:55)
+Diagnostic 1: linkSignalFirst (12:5 - 12:61)
 Message: An async method links the caller's signal once, as its first statement, so nothing below it can run after this instance was closed.
-Help: Start the body with `const signal = super.linkSignal({ signal: abort });` and use `signal` below it.
+Help: Start the body with `const signal = super.linkSignal({ callerSignal: abort });` and use `signal` below it.
   11 |   async run({ signal: abort }: { signal: AbortSignal }): Promise<void> {
-  12 |     const linked = super.linkSignal({ signal: abort });
-     |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  12 |     const linked = super.linkSignal({ callerSignal: abort });
+     |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   13 |     await use({ linked });
 ---
 
 [TestLinkSignalFirstStatement/invalid-5 - 1]
 Diagnostic 1: linkSignalFirst (10:9 - 10:12)
 Message: An async method links the caller's signal once, as its first statement, so nothing below it can run after this instance was closed.
-Help: Start the body with `const signal = super.linkSignal({ signal: options.signal });` and use `signal` below it.
+Help: Start the body with `const signal = super.linkSignal({ callerSignal: options.signal });` and use `signal` below it.
    9 | class A extends Base {
   10 |   async #run(options: { signal: AbortSignal }): Promise<void> {
      |         ~~~~
@@ -70,7 +70,7 @@ Help: Start the body with `const signal = super.linkSignal({ signal: options.sig
 [TestLinkSignalFirstStatement/invalid-6 - 1]
 Diagnostic 1: linkSignalFirst (12:5 - 12:34)
 Message: An async method links the caller's signal once, as its first statement, so nothing below it can run after this instance was closed.
-Help: Start the body with `const signal = super.linkSignal({ signal: options.signal });` and use `signal` below it.
+Help: Start the body with `const signal = super.linkSignal({ callerSignal: options.signal });` and use `signal` below it.
   11 |     const url = "x";
   12 |     const signal = options.signal;
      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -80,7 +80,7 @@ Help: Start the body with `const signal = super.linkSignal({ signal: options.sig
 [TestLinkSignalFirstStatement/invalid-7 - 1]
 Diagnostic 1: linkSignalFirst (11:9 - 11:11)
 Message: An async method links the caller's signal once, as its first statement, so nothing below it can run after this instance was closed.
-Help: Start the body with `const signal = super.linkSignal({ signal: callerSignal });` and use `signal` below it.
+Help: Start the body with `const signal = super.linkSignal({ callerSignal });` and use `signal` below it.
   10 | class A extends Base {
   11 |   async run({ signal, url }: { signal: AbortSignal; url: string }): Promise<void> {
      |         ~~~
@@ -90,7 +90,7 @@ Help: Start the body with `const signal = super.linkSignal({ signal: callerSigna
 [TestLinkSignalFirstStatement/invalid-8 - 1]
 Diagnostic 1: linkSignalFirst (10:9 - 10:11)
 Message: An async method links the caller's signal once, as its first statement, so nothing below it can run after this instance was closed.
-Help: Start the body with `const signal = super.linkSignal({ signal: options.signal });` and use `signal` below it.
+Help: Start the body with `const signal = super.linkSignal({ callerSignal: options.signal });` and use `signal` below it.
    9 | class A extends Base {
   10 |   async run(options: { signal: AbortSignal; url: string }): Promise<void> {
      |         ~~~
@@ -100,27 +100,37 @@ Help: Start the body with `const signal = super.linkSignal({ signal: options.sig
 [TestLinkSignalFirstStatement/invalid-9 - 1]
 Diagnostic 1: linkSignalFirst (11:9 - 11:11)
 Message: An async method links the caller's signal once, as its first statement, so nothing below it can run after this instance was closed.
-Help: Start the body with `const signal = super.linkSignal({ signal: callerSignal });` and use `signal` below it.
+Help: Start the body with `const signal = super.linkSignal({ callerSignal });` and use `signal` below it.
   10 | class A extends Base {
-  11 |   async run({ signal: callerSignal }: { signal: AbortSignal }): Promise<void> {
+  11 |   async run({ callerSignal }: { callerSignal: AbortSignal }): Promise<void> {
      |         ~~~
   12 |     const signal = make();
 ---
 
 [TestLinkSignalFirstStatement/invalid-10 - 1]
-Diagnostic 1: linkSignalTwice (12:32 - 12:73)
+Diagnostic 1: linkSignalTwice (12:32 - 12:65)
 Message: The caller's signal is linked by the first statement already; linking it again wraps it twice.
 Help: Use `signal` instead.
-  11 |     const signal = super.linkSignal({ signal: callerSignal });
-  12 |     await fetch("x", { signal: super.linkSignal({ signal: callerSignal }) });
-     |                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  13 |     await fetch("y", { signal: super.linkSignal({ signal }) });
+  11 |     const signal = super.linkSignal({ callerSignal });
+  12 |     await fetch("x", { signal: super.linkSignal({ callerSignal }) });
+     |                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  13 |     await fetch("y", { signal: super.linkSignal({ callerSignal: signal }) });
 
-Diagnostic 2: linkSignalTwice (13:32 - 13:59)
+Diagnostic 2: linkSignalTwice (13:32 - 13:73)
 Message: The caller's signal is linked by the first statement already; linking it again wraps it twice.
 Help: Use `signal` instead.
-  12 |     await fetch("x", { signal: super.linkSignal({ signal: callerSignal }) });
-  13 |     await fetch("y", { signal: super.linkSignal({ signal }) });
-     |                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  12 |     await fetch("x", { signal: super.linkSignal({ callerSignal }) });
+  13 |     await fetch("y", { signal: super.linkSignal({ callerSignal: signal }) });
+     |                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   14 |   }
+---
+
+[TestLinkSignalFirstStatement/invalid-11 - 1]
+Diagnostic 1: linkSignalFirst (11:9 - 11:11)
+Message: An async method links the caller's signal once, as its first statement, so nothing below it can run after this instance was closed.
+Help: Start the body with `const signal = super.linkSignal({ callerSignal });` and use `signal` below it.
+  10 | class A extends Base {
+  11 |   async run({ signal }: Options): Promise<void> {
+     |         ~~~
+  12 |     await fetch("x", { signal });
 ---

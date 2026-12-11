@@ -25,8 +25,8 @@ func IsSuperLinkSignalCall(node *ast.Node) bool {
 	return access.Expression.Kind == ast.KindSuperKeyword && access.Name().Text() == "linkSignal"
 }
 
-// The signal expression inside `{ signal }` / `{ signal: <expr> }`, or nil when
-// the argument has any other shape.
+// The signal expression inside `{ callerSignal }` / `{ callerSignal: <expr> }`,
+// or nil when the argument has any other shape.
 func LinkedSignalExpression(argument *ast.Node) *ast.Node {
 	if argument == nil || !ast.IsObjectLiteralExpression(argument) {
 		return nil
@@ -38,11 +38,11 @@ func LinkedSignalExpression(argument *ast.Node) *ast.Node {
 	property := properties.Nodes[0]
 	switch property.Kind {
 	case ast.KindShorthandPropertyAssignment:
-		if property.Name().Text() == "signal" {
+		if property.Name().Text() == RenamedCallerSignal {
 			return property.Name()
 		}
 	case ast.KindPropertyAssignment:
-		if name := property.Name(); ast.IsIdentifier(name) && name.Text() == "signal" {
+		if name := property.Name(); ast.IsIdentifier(name) && name.Text() == RenamedCallerSignal {
 			return property.Initializer()
 		}
 	}
@@ -157,7 +157,7 @@ func FindLinkSignalDeclaration(method *ast.Node) *LinkSignalDeclaration {
 	return nil
 }
 
-// Whether method already starts with `const signal = super.linkSignal({ signal: <parameter> })`.
+// Whether method already starts with `const signal = super.linkSignal({ callerSignal: <parameter> })`.
 func StartsWithLinkedSignal(typeChecker *checker.Checker, method *ast.Node) bool {
 	linked := FindLinkSignalDeclaration(method)
 	if linked == nil || linked.Index != 0 || linked.Name() != "signal" {
@@ -213,12 +213,24 @@ func IsAsyncLike(typeChecker *checker.Checker, node *ast.Node) bool {
 type CallerSignal struct {
 	// Source text that reads it: `callerSignal`, `options.signal`, `activityAbortSignal`.
 	Text string
-	// A shorthand `{ signal }` binding that must become `{ signal: callerSignal }`
-	// before a `const signal` can be declared in the body, or nil.
+	// A `{ signal }` / `{ signal: callerSignal }` binding that must become
+	// `{ callerSignal }` before a `const signal` can be declared in the body, or nil.
 	Rename *ast.Node
+	// The `signal` member of the parameter's type literal, renamed along with
+	// Rename. Nil when the parameter's type is not a literal: then there is no
+	// safe fix.
+	RenameMember *ast.Node
 }
 
 const RenamedCallerSignal = "callerSignal"
+
+// `super.linkSignal({ callerSignal: <text> })`, shorthand when text is `callerSignal`.
+func LinkSignalCallText(text string) string {
+	if text == RenamedCallerSignal {
+		return "super.linkSignal({ callerSignal })"
+	}
+	return "super.linkSignal({ callerSignal: " + text + " })"
+}
 
 // Where method's first parameter carries the caller's `AbortSignal`, or nil
 // when it carries none.
@@ -263,10 +275,33 @@ func FindCallerSignal(typeChecker *checker.Checker, method *ast.Node) *CallerSig
 			if !IsAbortSignalType(typeChecker.GetTypeAtLocation(bindingName)) {
 				continue
 			}
-			if element.AsBindingElement().PropertyName == nil && bindingName.Text() == "signal" {
-				return &CallerSignal{Text: RenamedCallerSignal, Rename: element}
+			propertyName := bindingName.Text()
+			if property := element.AsBindingElement().PropertyName; property != nil {
+				if !ast.IsIdentifier(property) {
+					return &CallerSignal{Text: bindingName.Text()}
+				}
+				propertyName = property.Text()
+			}
+			if propertyName == "signal" && (bindingName.Text() == "signal" || bindingName.Text() == RenamedCallerSignal) {
+				return &CallerSignal{Text: RenamedCallerSignal, Rename: element, RenameMember: typeLiteralMember(parameter, "signal")}
 			}
 			return &CallerSignal{Text: bindingName.Text()}
+		}
+	}
+	return nil
+}
+
+// The name of the `name` property signature in parameter's type literal, or nil.
+func typeLiteralMember(parameter *ast.Node, name string) *ast.Node {
+	typeNode := parameter.Type()
+	if typeNode == nil || !ast.IsTypeLiteralNode(typeNode) {
+		return nil
+	}
+	for _, member := range typeNode.AsTypeLiteralNode().Members.Nodes {
+		if ast.IsPropertySignatureDeclaration(member) {
+			if memberName := member.Name(); memberName != nil && ast.IsIdentifier(memberName) && memberName.Text() == name {
+				return memberName
+			}
 		}
 	}
 	return nil

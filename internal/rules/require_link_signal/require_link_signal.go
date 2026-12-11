@@ -11,7 +11,7 @@ func buildRequireLinkSignalMessage(text string) rule.RuleMessage {
 	return rule.RuleMessage{
 		Id:          "requireLinkSignal",
 		Description: "`" + text + "` is the caller's signal only — it ignores this instance being closed.",
-		Help:        "Use `super.linkSignal({ signal: " + text + " })` instead.",
+		Help:        "Use `" + utils.LinkSignalCallText(text) + "` instead.",
 	}
 }
 
@@ -35,7 +35,7 @@ func isLinkableParameter(typeChecker *checker.Checker, declaration *ast.Node) bo
 	return utils.InheritsLinkSignal(typeChecker, function.Parent)
 }
 
-// `super.linkSignal({ signal })` and `super.linkSignal({ signal: options.signal })`
+// `super.linkSignal({ callerSignal })` and `super.linkSignal({ callerSignal: options.signal })`
 // are the one place the raw parameter belongs.
 func isLinkSignalArgument(node *ast.Node) bool {
 	property := node.Parent
@@ -93,10 +93,7 @@ var RequireLinkSignalRule = rule.Rule{
 				return
 			}
 			ctx.ReportNodeWithFixes(node, message, func() []rule.RuleFix {
-				linked := "super.linkSignal({ signal: " + text + " })"
-				if text == "signal" {
-					linked = "super.linkSignal({ signal })"
-				}
+				linked := utils.LinkSignalCallText(text)
 				if parent := node.Parent; parent.Kind == ast.KindShorthandPropertyAssignment {
 					return []rule.RuleFix{rule.RuleFixReplace(ctx.SourceFile, parent, text+": "+linked)}
 				}

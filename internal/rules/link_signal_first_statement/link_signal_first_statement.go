@@ -12,7 +12,7 @@ func buildLinkSignalFirstMessage(callerSignal string) rule.RuleMessage {
 	return rule.RuleMessage{
 		Id:          "linkSignalFirst",
 		Description: "An async method links the caller's signal once, as its first statement, so nothing below it can run after this instance was closed.",
-		Help:        "Start the body with `const signal = super.linkSignal({ signal: " + callerSignal + " });` and use `signal` below it.",
+		Help:        "Start the body with `const signal = " + utils.LinkSignalCallText(callerSignal) + ";` and use `signal` below it.",
 	}
 }
 
@@ -140,7 +140,7 @@ var LinkSignalFirstStatementRule = rule.Rule{
 					reportNode = alias
 				}
 				message := buildLinkSignalFirstMessage(caller.Text)
-				fixable := !declaresSignalElsewhere(body, linked, alias)
+				fixable := !declaresSignalElsewhere(body, linked, alias) && (caller.Rename == nil || caller.RenameMember != nil)
 				if linked != nil {
 					declarations := linked.Statement.AsVariableStatement().DeclarationList.AsVariableDeclarationList().Declarations.Nodes
 					if len(declarations) != 1 || linked.Name() == "" {
@@ -154,7 +154,10 @@ var LinkSignalFirstStatementRule = rule.Rule{
 				ctx.ReportNodeWithFixes(reportNode, message, func() []rule.RuleFix {
 					fixes := []rule.RuleFix{}
 					if caller.Rename != nil {
-						fixes = append(fixes, rule.RuleFixReplace(ctx.SourceFile, caller.Rename, "signal: "+utils.RenamedCallerSignal))
+						fixes = append(fixes,
+							rule.RuleFixReplace(ctx.SourceFile, caller.Rename, utils.RenamedCallerSignal),
+							rule.RuleFixReplace(ctx.SourceFile, caller.RenameMember, utils.RenamedCallerSignal),
+						)
 					}
 					var removed *ast.Node
 					if linked != nil {
@@ -190,7 +193,7 @@ var LinkSignalFirstStatementRule = rule.Rule{
 						}
 					}
 					openBrace := utils.TrimNodeTextRange(ctx.SourceFile, body).Pos() + 1
-					line := "\n" + bodyIndentation(ctx.SourceFile, method) + "const signal = super.linkSignal({ signal: " + caller.Text + " });"
+					line := "\n" + bodyIndentation(ctx.SourceFile, method) + "const signal = " + utils.LinkSignalCallText(caller.Text) + ";"
 					fixes = append(fixes, rule.RuleFixReplaceRange(core.NewTextRange(openBrace, openBrace), line))
 					return fixes
 				})
