@@ -1,6 +1,7 @@
 package no_duplicate_type_declaration
 
 import (
+	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -166,7 +167,11 @@ func (index *programIndex) build(program *compiler.Program, c *checker.Checker) 
 func location(program *compiler.Program, node *ast.Node) string {
 	file := ast.GetSourceFileOfNode(node)
 	line := scanner.GetECMALineOfPosition(file, utils.TrimNodeTextRange(file, node).Pos()) + 1
-	path := tspath.ConvertToRelativePath(file.FileName().AsString(), program.GetCurrentDirectory(), tspath.CaseSensitive)
+	base := program.GetCurrentDirectory()
+	if cwd, err := os.Getwd(); err == nil {
+		base = tspath.RootedDirectoryPath(tspath.NormalizePath(cwd))
+	}
+	path := tspath.ConvertToRelativePath(file.FileName().AsString(), base, tspath.CaseSensitive)
 	return path + ":" + strconv.Itoa(line)
 }
 
