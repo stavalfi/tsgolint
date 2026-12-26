@@ -53,7 +53,7 @@ export interface DupMerged { dupEta: string }
 		{
 			FileName: "dup-second.ts",
 			Files:    others("dup-second.ts", "export interface DupOther { dupTheta: number }"),
-			Code:     `export interface DupMine { dupTheta: string }`,
+			Code:     "export type { DupOther } from \"./dup-first.ts\";\nexport interface DupMine { dupTheta: string }",
 		},
 	}, []rule_tester.InvalidTestCase{
 		{
@@ -98,9 +98,9 @@ export interface DupFlat { dupIota: string; dupKappa: number }
 		{
 			FileName: "dup-second.ts",
 			Files:    others("dup-second.ts", "export interface DupOther { dupLambda: string; dupMu: boolean }"),
-			Code:     `export interface DupMine { dupMu: boolean; dupLambda: string }`,
+			Code:     "export type { DupOther } from \"./dup-first.ts\";\nexport interface DupMine { dupMu: boolean; dupLambda: string }",
 			Errors: []rule_tester.InvalidTestCaseError{
-				{MessageId: "duplicateType", Line: 1, Column: 18, EndLine: 1, EndColumn: 25},
+				{MessageId: "duplicateType", Line: 2, Column: 18, EndLine: 2, EndColumn: 25},
 			},
 		},
 	})

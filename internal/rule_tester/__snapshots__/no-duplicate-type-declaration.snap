@@ -48,5 +48,10 @@ Help: Declare each shape once: reuse 'DupJoined' instead of 'DupFlat'.
 ---
 
 [TestNoDuplicateTypeDeclaration/invalid-4 - 1]
-No diagnostics
+Diagnostic 1: duplicateType (2:18 - 2:24)
+Message: Type 'DupMine' has the same structure as 'DupOther' (../fixtures/dup-first.ts:1).
+Help: Declare each shape once: reuse 'DupOther' instead of 'DupMine'.
+   1 | export type { DupOther } from "./dup-first.ts";
+   2 | export interface DupMine { dupMu: boolean; dupLambda: string }
+     |                  ~~~~~~~
 ---
