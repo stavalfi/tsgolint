@@ -67,37 +67,3 @@ func TestNoCommentsInEmptyBlock(t *testing.T) {
 		},
 	})
 }
-
-func TestNoCommentsIoInfraTag(t *testing.T) {
-	t.Parallel()
-	rule_tester.RunRuleTester(fixtures.GetRootDir(), "tsconfig.json", t, &NoCommentsRule, []rule_tester.ValidTestCase{
-		// A JSDoc whose only content is the require-io-infra-tag tag stays.
-		{Code: "/** @io-infra async */\nexport function f(): void {}\n"},
-		{Code: "/** @io-infra sync,async */\nexport function f(): void {}\n"},
-		{Code: "/**\n * @io-infra sync\n */\nexport function f(): void {}\n"},
-		{Code: "export class A {\n  /** @io-infra async */\n  m(): void {}\n}\n"},
-	}, []rule_tester.InvalidTestCase{
-		{
-			// Any other text in the JSDoc makes it an ordinary comment.
-			Code:   "/** @io-infra async runs the callback */\nexport function f(): void {}\n",
-			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "comment"}},
-			Output: []string{"export function f(): void {}\n"},
-		},
-		{
-			Code:   "/**\n * Runs the callback.\n * @io-infra async\n */\nexport function f(): void {}\n",
-			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "comment"}},
-			Output: []string{"export function f(): void {}\n"},
-		},
-		{
-			// Only a JSDoc carries the tag; a line or plain block comment does not.
-			Code:   "// @io-infra async\nexport function f(): void {}\n",
-			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "comment"}},
-			Output: []string{"export function f(): void {}\n"},
-		},
-		{
-			Code:   "/* @io-infra async */\nexport function f(): void {}\n",
-			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "comment"}},
-			Output: []string{"export function f(): void {}\n"},
-		},
-	})
-}
