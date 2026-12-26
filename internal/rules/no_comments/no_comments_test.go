@@ -67,3 +67,27 @@ func TestNoCommentsInEmptyBlock(t *testing.T) {
 		},
 	})
 }
+
+func TestNoCommentsReachDoc(t *testing.T) {
+	t.Parallel()
+	rule_tester.RunRuleTester(fixtures.GetRootDir(), "tsconfig.json", t, &NoCommentsRule, []rule_tester.ValidTestCase{
+		{Code: "/**\n * Calls nothing.\n *\n * @reach\n */\nexport function f(): void {}\n"},
+		{Code: "class A {\n  /**\n   * Calls:\n   * - `B.c`\n   *\n   * @reach\n   */\n  m(): void {}\n}\n"},
+	}, []rule_tester.InvalidTestCase{
+		{
+			Code:   "/**\n * Explains f.\n */\nexport function f(): void {}\n",
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "comment"}},
+			Output: []string{"export function f(): void {}\n"},
+		},
+		{
+			Code:   "/**\n * Explains the @reach tag.\n */\nexport function f(): void {}\n",
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "comment"}},
+			Output: []string{"export function f(): void {}\n"},
+		},
+		{
+			Code:   "// @reach\nconst value = 1;\n",
+			Errors: []rule_tester.InvalidTestCaseError{{MessageId: "comment"}},
+			Output: []string{"const value = 1;\n"},
+		},
+	})
+}

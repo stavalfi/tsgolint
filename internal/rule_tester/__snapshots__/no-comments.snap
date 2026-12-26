@@ -73,3 +73,41 @@ Help: Delete it, or put what it says into a name the code already reads.
    4 | }
    5 | 
 ---
+
+[TestNoCommentsReachDoc/invalid-0 - 1]
+Diagnostic 1: comment (1:1 - 3:4)
+Message: Comments are banned.
+Help: Delete it, or put what it says into a name the code already reads.
+   1 | /**
+     | ~~~
+   2 |  * Explains f.
+     | ~~~~~~~~~~~~~~
+   3 |  */
+     | ~~~
+   4 | export function f(): void {}
+   5 | 
+---
+
+[TestNoCommentsReachDoc/invalid-1 - 1]
+Diagnostic 1: comment (1:1 - 3:4)
+Message: Comments are banned.
+Help: Delete it, or put what it says into a name the code already reads.
+   1 | /**
+     | ~~~
+   2 |  * Explains the @reach tag.
+     | ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   3 |  */
+     | ~~~
+   4 | export function f(): void {}
+   5 | 
+---
+
+[TestNoCommentsReachDoc/invalid-2 - 1]
+Diagnostic 1: comment (1:1 - 1:10)
+Message: Comments are banned.
+Help: Delete it, or put what it says into a name the code already reads.
+   1 | // @reach
+     | ~~~~~~~~~
+   2 | const value = 1;
+   3 | 
+---

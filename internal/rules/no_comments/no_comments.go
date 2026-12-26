@@ -15,6 +15,10 @@ import (
 // directives, triple-slash references, and the shebang.
 var toolDirective = regexp.MustCompile(`^\s*(?://|/\*)?\s*(?:oxlint|eslint|prettier|oxfmt|@ts-|/\s*<reference|#!)`)
 
+// The doc comment that `devex reach-docs` writes above a function. It ends with
+// a line that holds only the `@reach` tag, and only a JSDoc block matches.
+var reachDoc = regexp.MustCompile(`^/\*\*\r?\n(?s:.*)\n[ \t]*\* @reach\r?\n[ \t]*\*/$`)
+
 var commentRangeNodeFactory = ast.NewNodeFactory(ast.NodeFactoryHooks{})
 
 func buildNoCommentsMessage() rule.RuleMessage {
@@ -98,7 +102,8 @@ var NoCommentsRule = rule.Rule{
 				runs := []core.TextRange{}
 
 				for _, commentRange := range allComments(ctx.SourceFile) {
-					if toolDirective.MatchString(text[commentRange.Pos():commentRange.End()]) {
+					comment := text[commentRange.Pos():commentRange.End()]
+					if toolDirective.MatchString(comment) || reachDoc.MatchString(comment) {
 						continue
 					}
 					widened := wholeLineRange(text, commentRange)
