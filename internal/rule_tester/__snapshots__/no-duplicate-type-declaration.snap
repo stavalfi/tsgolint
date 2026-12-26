@@ -1,0 +1,56 @@
+
+[TestNoDuplicateTypeDeclaration/invalid-0 - 1]
+Diagnostic 1: duplicateType (3:13 - 3:21)
+Message: Type 'DupPerson' has the same structure as 'DupUser' (file.ts:2).
+Help: Declare each shape once: reuse 'DupUser' instead of 'DupPerson'.
+   2 | export interface DupUser { dupName: string; dupAge: number }
+   3 | export type DupPerson = { dupAge: number; dupName: string };
+     |             ~~~~~~~~~
+   4 |       
+---
+
+[TestNoDuplicateTypeDeclaration/invalid-1 - 1]
+Diagnostic 1: duplicateType (3:13 - 3:21)
+Message: Type 'DupKeyed2' has the same structure as 'DupKeyed' (file.ts:2).
+Help: Declare each shape once: reuse 'DupKeyed' instead of 'DupKeyed2'.
+   2 | export interface DupKeyed { [key: string]: number }
+   3 | export type DupKeyed2 = { [name: string]: number };
+     |             ~~~~~~~~~
+   4 |       
+---
+
+[TestNoDuplicateTypeDeclaration/invalid-2 - 1]
+Diagnostic 1: duplicateType (3:18 - 3:24)
+Message: Type 'DupGen2' has the same structure as 'DupGen' (file.ts:2).
+Help: Declare each shape once: reuse 'DupGen' instead of 'DupGen2'.
+   2 | export interface DupGen<T> { dupItem: T; dupCount: number }
+   3 | export interface DupGen2<T> { dupCount: number; dupItem: T }
+     |                  ~~~~~~~
+   4 |       
+---
+
+[TestNoDuplicateTypeDeclaration/invalid-3 - 1]
+Diagnostic 1: duplicateType (3:18 - 3:27)
+Message: Type 'DupDerived' has the same structure as 'DupBase' (file.ts:2).
+Help: Declare each shape once: reuse 'DupBase' instead of 'DupDerived'.
+   2 | interface DupBase { dupIota: string }
+   3 | export interface DupDerived extends DupBase {}
+     |                  ~~~~~~~~~~
+   4 | export type DupJoined = DupBase & { dupKappa: number };
+
+Diagnostic 2: duplicateType (5:18 - 5:24)
+Message: Type 'DupFlat' has the same structure as 'DupJoined' (file.ts:4).
+Help: Declare each shape once: reuse 'DupJoined' instead of 'DupFlat'.
+   4 | export type DupJoined = DupBase & { dupKappa: number };
+   5 | export interface DupFlat { dupIota: string; dupKappa: number }
+     |                  ~~~~~~~
+   6 |       
+---
+
+[TestNoDuplicateTypeDeclaration/invalid-4 - 1]
+Diagnostic 1: duplicateType (1:18 - 1:24)
+Message: Type 'DupMine' has the same structure as 'DupOther' (dup-first.ts:1).
+Help: Declare each shape once: reuse 'DupOther' instead of 'DupMine'.
+   1 | export interface DupMine { dupMu: boolean; dupLambda: string }
+     |                  ~~~~~~~
+---

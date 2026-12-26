@@ -1,0 +1,58 @@
+
+[TestNoTypeofType/invalid-0 - 1]
+Diagnostic 1: typeofType (3:20 - 3:30)
+Message: `typeof X` in a type position is banned: it derives a type from a value instead of naming the type once.
+Help: Declare the shape as a named type (interface or type alias) and reference that name; type the value with it.
+   2 | const user = { name: "a" };
+   3 | export type User = typeof user;
+     |                    ~~~~~~~~~~~
+   4 |       
+---
+
+[TestNoTypeofType/invalid-1 - 1]
+Diagnostic 1: typeofType (3:31 - 3:41)
+Message: `typeof X` in a type position is banned: it derives a type from a value instead of naming the type once.
+Help: Declare the shape as a named type (interface or type alias) and reference that name; type the value with it.
+   2 | declare function make(): { id: number };
+   3 | export type Made = ReturnType<typeof make>;
+     |                               ~~~~~~~~~~~
+   4 |       
+---
+
+[TestNoTypeofType/invalid-2 - 1]
+Diagnostic 1: typeofType (3:43 - 3:55)
+Message: `typeof X` in a type position is banned: it derives a type from a value instead of naming the type once.
+Help: Declare the shape as a named type (interface or type alias) and reference that name; type the value with it.
+   2 | const schema = { a: 1 };
+   3 | export class Holder { public inputSchema: typeof schema = schema; }
+     |                                           ~~~~~~~~~~~~~
+   4 |       
+---
+
+[TestNoTypeofType/invalid-3 - 1]
+Diagnostic 1: typeofType (4:21 - 4:28)
+Message: `typeof X` in a type position is banned: it derives a type from a value instead of naming the type once.
+Help: Declare the shape as a named type (interface or type alias) and reference that name; type the value with it.
+   3 | const b = "x";
+   4 | export type Pair = [typeof a, typeof b | null];
+     |                     ~~~~~~~~
+   5 |       
+
+Diagnostic 2: typeofType (4:31 - 4:38)
+Message: `typeof X` in a type position is banned: it derives a type from a value instead of naming the type once.
+Help: Declare the shape as a named type (interface or type alias) and reference that name; type the value with it.
+   3 | const b = "x";
+   4 | export type Pair = [typeof a, typeof b | null];
+     |                               ~~~~~~~~
+   5 |       
+---
+
+[TestNoTypeofType/invalid-4 - 1]
+Diagnostic 1: typeofType (3:26 - 3:37)
+Message: `typeof X` in a type position is banned: it derives a type from a value instead of naming the type once.
+Help: Declare the shape as a named type (interface or type alias) and reference that name; type the value with it.
+   2 | const modes = { fast: 1, slow: 2 };
+   3 | export type Mode = keyof typeof modes;
+     |                          ~~~~~~~~~~~~
+   4 |       
+---

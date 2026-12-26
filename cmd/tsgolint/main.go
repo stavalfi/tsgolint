@@ -47,6 +47,7 @@ import (
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_deprecated"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_dispose_assignment"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_duplicate_type_constituents"
+	"github.com/typescript-eslint/tsgolint/internal/rules/no_duplicate_type_declaration"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_dynamic_member_call"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_export_rename"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_floating_promises"
@@ -75,6 +76,7 @@ import (
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_string_raw"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_tagged_template"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_tracked_close"
+	"github.com/typescript-eslint/tsgolint/internal/rules/no_typeof_type"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_unnecessary_boolean_literal_compare"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_unnecessary_condition"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_unnecessary_qualifier"
@@ -283,6 +285,8 @@ var allRules = []rule.Rule{
 	no_redundant_type_constituents.NoRedundantTypeConstituentsRule,
 	no_static_with_this_args.NoStaticWithThisArgsRule,
 	no_string_error.NoStringErrorRule,
+	no_typeof_type.NoTypeofTypeRule,
+	no_duplicate_type_declaration.NoDuplicateTypeDeclarationRule,
 	pino_error_key.PinoErrorKeyRule,
 	no_passthrough_functions.NoPassthroughFunctionsRule,
 	no_process_stream_write.NoProcessStreamWriteRule,
