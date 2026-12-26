@@ -98,42 +98,42 @@ emitter.on("data", () => {});
 	}, []rule_tester.InvalidTestCase{
 		{
 			Options: options,
-			Code: stub + `fetch("https://x");`,
+			Code:    stub + `fetch("https://x");`,
 			Errors: []rule_tester.InvalidTestCaseError{
 				{MessageId: "requireAbortSignal", Line: 5, Column: 1, EndLine: 5, EndColumn: 19},
 			},
 		},
 		{
 			Options: options,
-			Code: stub + `fetch("https://x", {});`,
+			Code:    stub + `fetch("https://x", {});`,
 			Errors: []rule_tester.InvalidTestCaseError{
 				{MessageId: "requireAbortSignal", Line: 5, Column: 1, EndLine: 5, EndColumn: 23},
 			},
 		},
 		{
 			Options: options,
-			Code: kyselyStub + `query.executeTakeFirst();`,
+			Code:    kyselyStub + `query.executeTakeFirst();`,
 			Errors: []rule_tester.InvalidTestCaseError{
 				{MessageId: "requireAbortSignal", Line: 15, Column: 1, EndLine: 15, EndColumn: 25},
 			},
 		},
 		{
 			Options: options,
-			Code: kyselyStub + `query.execute({});`,
+			Code:    kyselyStub + `query.execute({});`,
 			Errors: []rule_tester.InvalidTestCaseError{
 				{MessageId: "requireAbortSignal", Line: 15, Column: 1, EndLine: 15, EndColumn: 18},
 			},
 		},
 		{
 			Options: options,
-			Code: kyselyStub + `db.executeQuery({});`,
+			Code:    kyselyStub + `db.executeQuery({});`,
 			Errors: []rule_tester.InvalidTestCaseError{
 				{MessageId: "requireAbortSignal", Line: 15, Column: 1, EndLine: 15, EndColumn: 20},
 			},
 		},
 		{
 			Options: options,
-			Code: kyselyStub + `db.transaction().execute(async () => 1);`,
+			Code:    kyselyStub + `db.transaction().execute(async () => 1);`,
 			Errors: []rule_tester.InvalidTestCaseError{
 				{MessageId: "requireAbortSignal", Line: 15, Column: 1, EndLine: 15, EndColumn: 40},
 			},

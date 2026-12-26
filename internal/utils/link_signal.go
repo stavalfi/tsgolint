@@ -1,8 +1,8 @@
 package utils
 
 import (
-	"github.com/microsoft/typescript-go/shim/ast"
-	"github.com/microsoft/typescript-go/shim/checker"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/checker"
 )
 
 // Shared between require-link-signal and link-signal-first-statement: the
@@ -67,7 +67,7 @@ func EnclosingMethod(node *ast.Node) *ast.Node {
 // The base class that declares it extends nothing, so it is not checked
 // against itself.
 func InheritsLinkSignal(typeChecker *checker.Checker, classNode *ast.Node) bool {
-	if classNode == nil || !ast.IsClassLike(classNode) || ast.GetExtendsHeritageClauseElement(classNode) == nil {
+	if classNode == nil || !ast.IsClassLike(classNode) || ast.GetClassExtendsHeritageElement(classNode) == nil {
 		return false
 	}
 	classSymbol := classNode.Symbol()
@@ -106,10 +106,10 @@ func ValueSymbolOf(typeChecker *checker.Checker, node *ast.Node) *ast.Symbol {
 // binding inside one — of method.
 func ReadsParameterOf(typeChecker *checker.Checker, node *ast.Node, method *ast.Node) bool {
 	symbol := ValueSymbolOf(typeChecker, node)
-	if symbol == nil || symbol.ValueDeclaration == nil {
+	if symbol == nil || symbol.ValueDeclaration() == nil {
 		return false
 	}
-	declaration := ast.GetRootDeclaration(symbol.ValueDeclaration)
+	declaration := ast.GetRootDeclaration(symbol.ValueDeclaration())
 	return declaration.Kind == ast.KindParameter && declaration.Parent == method
 }
 
@@ -187,7 +187,7 @@ func RealParameters(parameters []*ast.Node) []*ast.Node {
 func IsAbortSignalType(t *checker.Type) bool {
 	return t != nil && SomeUnionTypePart(t, func(part *checker.Type) bool {
 		symbol := checker.Type_symbol(part)
-		return symbol != nil && symbol.Name == "AbortSignal"
+		return symbol != nil && symbol.Name() == "AbortSignal"
 	})
 }
 
@@ -259,7 +259,7 @@ func FindCallerSignal(typeChecker *checker.Checker, method *ast.Node) *CallerSig
 					continue
 				}
 				if IsAbortSignalType(typeChecker.GetTypeOfSymbolAtLocation(property, parameter)) {
-					return &CallerSignal{Text: name.Text() + "." + property.Name}
+					return &CallerSignal{Text: name.Text() + "." + property.Name()}
 				}
 			}
 		}
@@ -462,7 +462,7 @@ func CallerSignalReads(typeChecker *checker.Checker, method *ast.Node) []SignalR
 						continue
 					}
 					if IsAbortSignalType(typeChecker.GetTypeOfSymbolAtLocation(member, parameter)) {
-						property = member.Name
+						property = member.Name()
 						break search
 					}
 				}

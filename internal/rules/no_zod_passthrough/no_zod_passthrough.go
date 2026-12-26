@@ -3,8 +3,8 @@ package no_zod_passthrough
 import (
 	"strings"
 
-	"github.com/microsoft/typescript-go/shim/ast"
-	"github.com/microsoft/typescript-go/shim/checker"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/checker"
 	"github.com/typescript-eslint/tsgolint/internal/rule"
 	"github.com/typescript-eslint/tsgolint/internal/utils"
 )
@@ -24,7 +24,7 @@ func isZodSchema(typeChecker *checker.Checker, node *ast.Node) bool {
 	t := utils.GetConstrainedTypeAtLocation(typeChecker, node)
 	return utils.SomeUnionTypePart(t, func(part *checker.Type) bool {
 		symbol := checker.Type_symbol(part)
-		return symbol != nil && strings.HasPrefix(symbol.Name, "Zod")
+		return symbol != nil && strings.HasPrefix(symbol.Name(), "Zod")
 	})
 }
 

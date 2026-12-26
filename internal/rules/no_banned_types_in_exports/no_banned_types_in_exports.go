@@ -3,7 +3,7 @@ package no_banned_types_in_exports
 import (
 	"slices"
 
-	"github.com/microsoft/typescript-go/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
 	"github.com/typescript-eslint/tsgolint/internal/rule"
 	"github.com/typescript-eslint/tsgolint/internal/utils"
 )
@@ -50,10 +50,10 @@ var NoBannedTypesInExportsRule = rule.Rule{
 			if utils.IsSymbolFlagSet(symbol, ast.SymbolFlagsAlias) {
 				symbol = ctx.TypeChecker.GetAliasedSymbol(symbol)
 			}
-			if symbol == nil || symbol.Name == "" {
+			if symbol == nil || symbol.Name() == "" {
 				return name.Text()
 			}
-			return symbol.Name
+			return symbol.Name()
 		}
 
 		return rule.RuleListeners{

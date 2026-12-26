@@ -1,8 +1,8 @@
 package no_passthrough_functions
 
 import (
-	"github.com/microsoft/typescript-go/shim/ast"
-	"github.com/microsoft/typescript-go/shim/checker"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/checker"
 	"github.com/typescript-eslint/tsgolint/internal/rule"
 )
 
@@ -105,7 +105,7 @@ func localTarget(typeChecker *checker.Checker, call *ast.CallExpression) (*ast.N
 	}
 
 	symbol := typeChecker.GetSymbolAtLocation(nameNode)
-	if symbol == nil || len(symbol.Declarations) == 0 {
+	if symbol == nil || len(symbol.Declarations()) == 0 {
 		// The checker does not hand back a symbol for a private identifier
 		// (`this.#send`). The member is in the enclosing class by definition, so
 		// resolve it there — dropping the case would silently lose coverage.
@@ -121,7 +121,7 @@ func localTarget(typeChecker *checker.Checker, call *ast.CallExpression) (*ast.N
 	// oxlint and the rule tester hand the rule differently-normalised paths, so
 	// only nodes from the same tree compare reliably.
 	callFile := ast.GetSourceFileOfNode(call.Expression)
-	for _, declaration := range symbol.Declarations {
+	for _, declaration := range symbol.Declarations() {
 		if ast.GetSourceFileOfNode(declaration) != callFile {
 			return nil, ""
 		}
@@ -136,7 +136,7 @@ func localTarget(typeChecker *checker.Checker, call *ast.CallExpression) (*ast.N
 	// The name as written at the call site, not symbol.Name: a private member's
 	// symbol carries TypeScript's mangled internal name ("\x00#1@#sendTwo"), and
 	// a message holding that control byte is dropped before it reaches oxlint.
-	return symbol.Declarations[0], nameNode.Text()
+	return symbol.Declarations()[0], nameNode.Text()
 }
 
 // Finds the class member a `this.#name` access refers to, and returns its

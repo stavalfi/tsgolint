@@ -3,8 +3,8 @@ package require_object_params
 import (
 	"strconv"
 
-	"github.com/microsoft/typescript-go/shim/ast"
-	"github.com/microsoft/typescript-go/shim/checker"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/checker"
 	"github.com/typescript-eslint/tsgolint/internal/rule"
 	"github.com/typescript-eslint/tsgolint/internal/utils"
 )
@@ -103,10 +103,10 @@ func implementsLibraryMember(ctx rule.RuleContext, node *ast.Node) bool {
 }
 
 func declaredOnlyInDeclarationFiles(symbol *ast.Symbol) bool {
-	if len(symbol.Declarations) == 0 {
+	if len(symbol.Declarations()) == 0 {
 		return false
 	}
-	for _, declaration := range symbol.Declarations {
+	for _, declaration := range symbol.Declarations() {
 		file := ast.GetSourceFileOfNode(declaration)
 		if file == nil || !file.IsDeclarationFile {
 			return false
@@ -133,7 +133,7 @@ func isAsync(ctx rule.RuleContext, node *ast.Node) bool {
 
 func isAbortSignal(t *checker.Type) bool {
 	symbol := checker.Type_symbol(t)
-	return symbol != nil && symbol.Name == "AbortSignal"
+	return symbol != nil && symbol.Name() == "AbortSignal"
 }
 
 // Every part of the parameter's type has to carry a required property typed

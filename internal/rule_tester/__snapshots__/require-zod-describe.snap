@@ -1,0 +1,18 @@
+
+[TestRequireZodDescribe/invalid-0 - 1]
+Diagnostic 1: requireZodDescribe (15:26 - 15:35)
+Message: Every root zod schema must have a description.
+Help: Add .describe("...") to the schema chain inside z.compile(...).
+  14 | };
+  15 | const schema = z.compile(z.string());
+     |                          ~~~~~~~~~~
+---
+
+[TestRequireZodDescribe/invalid-1 - 1]
+Diagnostic 1: requireZodDescribe (15:26 - 15:75)
+Message: Every root zod schema must have a description.
+Help: Add .describe("...") to the schema chain inside z.compile(...).
+  14 | };
+  15 | const schema = z.compile(z.object({ a: z.string().describe("a") }).strict());
+     |                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+---

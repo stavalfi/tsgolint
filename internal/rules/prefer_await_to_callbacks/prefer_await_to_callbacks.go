@@ -3,8 +3,8 @@ package prefer_await_to_callbacks
 import (
 	"slices"
 
-	"github.com/microsoft/typescript-go/shim/ast"
-	"github.com/microsoft/typescript-go/shim/checker"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/checker"
 	"github.com/typescript-eslint/tsgolint/internal/rule"
 	"github.com/typescript-eslint/tsgolint/internal/utils"
 )
@@ -61,7 +61,7 @@ func receiverIsClass(typeChecker *checker.Checker, receiver *ast.Node, class str
 		return false
 	}
 	for _, part := range utils.UnionTypeParts(t) {
-		if symbol := checker.Type_symbol(part); symbol != nil && symbol.Name == class {
+		if symbol := checker.Type_symbol(part); symbol != nil && symbol.Name() == class {
 			return true
 		}
 	}

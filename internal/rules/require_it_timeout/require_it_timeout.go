@@ -1,8 +1,8 @@
 package require_it_timeout
 
 import (
-	"github.com/microsoft/typescript-go/shim/ast"
-	"github.com/microsoft/typescript-go/shim/checker"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/checker"
 	"github.com/typescript-eslint/tsgolint/internal/rule"
 )
 
@@ -73,10 +73,10 @@ func importModuleSpecifier(declaration *ast.Node) string {
 // so the rule does not go quiet on exactly the untyped files that need it.
 func isNodeTestBinding(typeChecker *checker.Checker, identifier *ast.Node) bool {
 	symbol := typeChecker.GetSymbolAtLocation(identifier)
-	if symbol == nil || len(symbol.Declarations) == 0 {
+	if symbol == nil || len(symbol.Declarations()) == 0 {
 		return true
 	}
-	return importModuleSpecifier(symbol.Declarations[0]) == testModule
+	return importModuleSpecifier(symbol.Declarations()[0]) == testModule
 }
 
 // A function in the options position is the `it(name, fn)` overload — no

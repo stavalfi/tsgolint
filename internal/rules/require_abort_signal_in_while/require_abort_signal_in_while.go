@@ -1,8 +1,8 @@
 package require_abort_signal_in_while
 
 import (
-	"github.com/microsoft/typescript-go/shim/ast"
-	"github.com/microsoft/typescript-go/shim/checker"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/checker"
 	"github.com/typescript-eslint/tsgolint/internal/rule"
 	"github.com/typescript-eslint/tsgolint/internal/utils"
 )
@@ -34,7 +34,7 @@ func isAbortSignal(typeChecker *checker.Checker, node *ast.Node) bool {
 			return false
 		}
 		seen[t] = true
-		if symbol := checker.Type_symbol(t); symbol != nil && symbol.Name == abortSignalTypeName {
+		if symbol := checker.Type_symbol(t); symbol != nil && symbol.Name() == abortSignalTypeName {
 			return true
 		}
 		for _, part := range utils.UnionTypeParts(t) {

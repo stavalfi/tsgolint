@@ -1,9 +1,9 @@
 package link_signal_first_statement
 
 import (
-	"github.com/microsoft/typescript-go/shim/ast"
-	"github.com/microsoft/typescript-go/shim/checker"
-	"github.com/microsoft/typescript-go/shim/core"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/checker"
+	"github.com/microsoft/TypeScript/tsc/shim/core"
 	"github.com/typescript-eslint/tsgolint/internal/rule"
 	"github.com/typescript-eslint/tsgolint/internal/utils"
 )
@@ -35,7 +35,7 @@ func walk(node *ast.Node, visit func(*ast.Node)) {
 // Whether node reads the constant that declaration declares.
 func readsDeclaration(typeChecker *checker.Checker, node *ast.Node, declaration *ast.Node) bool {
 	symbol := utils.ValueSymbolOf(typeChecker, node)
-	return symbol != nil && symbol.ValueDeclaration == declaration
+	return symbol != nil && symbol.ValueDeclaration() == declaration
 }
 
 // Every read of declaration's constant inside body.
@@ -56,7 +56,7 @@ func referencesOf(typeChecker *checker.Checker, body *ast.Node, declaration *ast
 			}
 			symbol = typeChecker.GetSymbolAtLocation(node)
 		}
-		if symbol != nil && symbol.ValueDeclaration == declaration {
+		if symbol != nil && symbol.ValueDeclaration() == declaration {
 			references = append(references, node)
 		}
 	})

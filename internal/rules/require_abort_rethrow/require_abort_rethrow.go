@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/microsoft/typescript-go/shim/ast"
-	"github.com/microsoft/typescript-go/shim/core"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/core"
 	"github.com/typescript-eslint/tsgolint/internal/rule"
 	"github.com/typescript-eslint/tsgolint/internal/utils"
 )
@@ -112,7 +112,7 @@ var RequireAbortRethrowRule = rule.Rule{
 			importSource = defaultImportSource
 		}
 		if opts.ImportFile != "" {
-			if relative, ok := relativeSpecifier(ctx.SourceFile.FileName(), opts.ImportFile); ok {
+			if relative, ok := relativeSpecifier(string(ctx.SourceFile.FileName()), opts.ImportFile); ok {
 				importSource = relative
 			}
 		}

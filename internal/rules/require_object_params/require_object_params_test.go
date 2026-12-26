@@ -27,11 +27,11 @@ func TestRequireObjectParams(t *testing.T) {
 		{Code: `class A { public async [Symbol.asyncDispose](): Promise<void> {} }`},
 		{Code: `const handler = { async fetch(): Promise<void> {} };`},
 		{
-			Code: `import type { Driver } from "./driver"; class A implements Driver { public async init(): Promise<void> {} }`,
+			Code:  `import type { Driver } from "./driver"; class A implements Driver { public async init(): Promise<void> {} }`,
 			Files: map[string]string{"driver.d.ts": `export interface Driver { init(): Promise<void>; }`},
 		},
 		{
-			Code: `import { Base } from "./base"; class A extends Base { public async lock(): Promise<void> {} }`,
+			Code:  `import { Base } from "./base"; class A extends Base { public async lock(): Promise<void> {} }`,
 			Files: map[string]string{"base.d.ts": `export declare abstract class Base { abstract lock(): Promise<void>; }`},
 		},
 		// Overloads and abstract members have no body to cancel.

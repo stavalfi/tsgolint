@@ -79,7 +79,7 @@ class Service extends ADisposable {
   }
 }
     `},
-			// Inside [Symbol.asyncDispose] track() is pointless — the dispose body
+		// Inside [Symbol.asyncDispose] track() is pointless — the dispose body
 		// awaits its own work and close() clears the set track() feeds — so
 		// require-async-disposable owns that method, not this rule.
 		{Code: disposableStub + `
@@ -90,7 +90,7 @@ class Service extends ADisposable {
   }
 }
     `},
-}, []rule_tester.InvalidTestCase{
+	}, []rule_tester.InvalidTestCase{
 		{
 			Code: disposableStub + `
 class Service extends ADisposable {

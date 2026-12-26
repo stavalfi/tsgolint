@@ -6,8 +6,8 @@ package oasis
 import (
 	"strings"
 
-	"github.com/microsoft/typescript-go/shim/ast"
-	"github.com/microsoft/typescript-go/shim/checker"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/checker"
 	"github.com/typescript-eslint/tsgolint/internal/utils"
 )
 
@@ -21,7 +21,7 @@ func IsZodSchemaType(typeChecker *checker.Checker, node *ast.Node) bool {
 	t := utils.GetConstrainedTypeAtLocation(typeChecker, node)
 	return utils.SomeUnionTypePart(t, func(part *checker.Type) bool {
 		symbol := checker.Type_symbol(part)
-		return symbol != nil && strings.HasPrefix(symbol.Name, "Zod")
+		return symbol != nil && strings.HasPrefix(symbol.Name(), "Zod")
 	})
 }
 
@@ -49,7 +49,7 @@ func ExtendsDisposable(typeChecker *checker.Checker, class *ast.Node) bool {
 			return false
 		}
 		seen[t] = true
-		if symbol := checker.Type_symbol(t); symbol != nil && symbol.Name == DisposableBaseName {
+		if symbol := checker.Type_symbol(t); symbol != nil && symbol.Name() == DisposableBaseName {
 			return true
 		}
 		for _, base := range checker.Checker_getBaseTypes(typeChecker, t) {

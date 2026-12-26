@@ -1,7 +1,7 @@
 package no_private_keyword
 
 import (
-	"github.com/microsoft/typescript-go/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
 	"github.com/typescript-eslint/tsgolint/internal/rule"
 )
 
@@ -25,10 +25,10 @@ var NoPrivateKeywordRule = rule.Rule{
 		}
 
 		return rule.RuleListeners{
-			ast.KindGetAccessor:        check,
-			ast.KindMethodDeclaration:  check,
+			ast.KindGetAccessor:         check,
+			ast.KindMethodDeclaration:   check,
 			ast.KindPropertyDeclaration: check,
-			ast.KindSetAccessor:        check,
+			ast.KindSetAccessor:         check,
 		}
 	},
 }

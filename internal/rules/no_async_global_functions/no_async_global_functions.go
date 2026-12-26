@@ -4,8 +4,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/microsoft/typescript-go/shim/ast"
-	"github.com/microsoft/typescript-go/shim/checker"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/checker"
 	"github.com/typescript-eslint/tsgolint/internal/rule"
 	"github.com/typescript-eslint/tsgolint/internal/utils"
 )
@@ -98,8 +98,8 @@ func resolveExternalBinding(typeChecker *checker.Checker, identifier *ast.Node) 
 	}
 
 	moduleSpecifier := ""
-	if len(symbol.Declarations) > 0 {
-		moduleSpecifier = importModuleSpecifier(symbol.Declarations[0])
+	if len(symbol.Declarations()) > 0 {
+		moduleSpecifier = importModuleSpecifier(symbol.Declarations()[0])
 	}
 
 	// Alias chains can be several hops (a re-export of a re-export), and a
@@ -115,10 +115,10 @@ func resolveExternalBinding(typeChecker *checker.Checker, identifier *ast.Node) 
 		symbol = next
 	}
 
-	if len(symbol.Declarations) == 0 {
+	if len(symbol.Declarations()) == 0 {
 		return false, moduleSpecifier
 	}
-	for _, declaration := range symbol.Declarations {
+	for _, declaration := range symbol.Declarations() {
 		sourceFile := ast.GetSourceFileOfNode(declaration)
 		if sourceFile == nil || !sourceFile.IsDeclarationFile {
 			return false, moduleSpecifier

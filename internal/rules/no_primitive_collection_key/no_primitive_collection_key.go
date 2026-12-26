@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/microsoft/typescript-go/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
 	"github.com/typescript-eslint/tsgolint/internal/rule"
 	"github.com/typescript-eslint/tsgolint/internal/utils"
 )
@@ -140,7 +140,7 @@ var NoPrimitiveCollectionKeyRule = rule.Rule{
 		// about `Map<K, V>` inside a generic helper.
 		isTypeParameter := func(identifier *ast.Node) bool {
 			symbol := ctx.TypeChecker.GetSymbolAtLocation(identifier)
-			return symbol != nil && symbol.Flags&ast.SymbolFlagsTypeParameter != 0
+			return symbol != nil && symbol.Flags()&ast.SymbolFlagsTypeParameter != 0
 		}
 
 		var checkKey func(container string, key *ast.Node)

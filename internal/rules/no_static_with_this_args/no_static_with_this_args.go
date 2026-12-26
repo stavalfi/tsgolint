@@ -4,8 +4,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/microsoft/typescript-go/shim/ast"
-	"github.com/microsoft/typescript-go/shim/checker"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/checker"
 	"github.com/typescript-eslint/tsgolint/internal/rule"
 )
 
@@ -95,10 +95,10 @@ func staticMemberSymbol(typeChecker *checker.Checker, call *ast.Node) *ast.Symbo
 	}
 
 	symbol := typeChecker.GetSymbolAtLocation(callee.AsPropertyAccessExpression().Name())
-	if symbol == nil || len(symbol.Declarations) == 0 {
+	if symbol == nil || len(symbol.Declarations()) == 0 {
 		return nil
 	}
-	for _, declaration := range symbol.Declarations {
+	for _, declaration := range symbol.Declarations() {
 		if !ast.HasSyntacticModifier(declaration, ast.ModifierFlagsStatic) {
 			return nil
 		}
@@ -128,7 +128,7 @@ func declaredOnCallersClass(symbol *ast.Symbol, call *ast.Node) bool {
 	if owner == nil {
 		return false
 	}
-	for _, declaration := range symbol.Declarations {
+	for _, declaration := range symbol.Declarations() {
 		if declaration.Parent != owner {
 			return false
 		}
@@ -137,13 +137,13 @@ func declaredOnCallersClass(symbol *ast.Symbol, call *ast.Node) bool {
 }
 
 func displayName(symbol *ast.Symbol) string {
-	declaration := symbol.Declarations[0]
+	declaration := symbol.Declarations()[0]
 	if parent := declaration.Parent; parent != nil {
 		if name := parent.Name(); name != nil {
-			return name.Text() + "." + symbol.Name
+			return name.Text() + "." + symbol.Name()
 		}
 	}
-	return symbol.Name
+	return symbol.Name()
 }
 
 var NoStaticWithThisArgsRule = rule.Rule{

@@ -3,7 +3,7 @@ package prefer_super_over_this
 import (
 	"fmt"
 
-	"github.com/microsoft/typescript-go/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
 	"github.com/typescript-eslint/tsgolint/internal/rule"
 )
 
@@ -90,21 +90,21 @@ var PreferSuperOverThisRule = rule.Rule{
 					return
 				}
 				classNode := element.Parent
-				if ast.GetExtendsHeritageClauseElement(classNode) == nil {
+				if ast.GetClassExtendsHeritageElement(classNode) == nil {
 					return
 				}
 
 				symbol := ctx.TypeChecker.GetSymbolAtLocation(name)
-				if symbol == nil || len(symbol.Declarations) == 0 {
+				if symbol == nil || len(symbol.Declarations()) == 0 {
 					return
 				}
-				for _, declaration := range symbol.Declarations {
+				for _, declaration := range symbol.Declarations() {
 					// Declared here too: `this` is the override and is correct.
 					if declaration.Parent == classNode || !isSuperReachable(declaration) {
 						return
 					}
 				}
-				if !isImmediatelyConsumed(node, symbol.Declarations[0]) {
+				if !isImmediatelyConsumed(node, symbol.Declarations()[0]) {
 					return
 				}
 

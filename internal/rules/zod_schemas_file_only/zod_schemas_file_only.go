@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/microsoft/typescript-go/shim/ast"
-	"github.com/microsoft/typescript-go/shim/checker"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/checker"
 	"github.com/typescript-eslint/tsgolint/internal/rule"
 	"github.com/typescript-eslint/tsgolint/internal/utils"
 )
@@ -93,7 +93,7 @@ func isZodSchemaType(typeChecker *checker.Checker, node *ast.Node) bool {
 	t := utils.GetConstrainedTypeAtLocation(typeChecker, node)
 	return utils.SomeUnionTypePart(t, func(part *checker.Type) bool {
 		symbol := checker.Type_symbol(part)
-		return symbol != nil && strings.HasPrefix(symbol.Name, "Zod")
+		return symbol != nil && strings.HasPrefix(symbol.Name(), "Zod")
 	})
 }
 
@@ -101,10 +101,10 @@ func isZodSchemaType(typeChecker *checker.Checker, node *ast.Node) bool {
 // binding.
 func importedFrom(typeChecker *checker.Checker, identifier *ast.Node) string {
 	symbol := typeChecker.GetSymbolAtLocation(identifier)
-	if symbol == nil || symbol.Flags&ast.SymbolFlagsAlias == 0 {
+	if symbol == nil || symbol.Flags()&ast.SymbolFlagsAlias == 0 {
 		return ""
 	}
-	for _, declaration := range symbol.Declarations {
+	for _, declaration := range symbol.Declarations() {
 		for node := declaration; node != nil; node = node.Parent {
 			if !ast.IsImportDeclaration(node) {
 				continue
@@ -193,7 +193,7 @@ func isReportedPropertyDeclaration(typeChecker *checker.Checker, node *ast.Node)
 	if node.Flags&ast.NodeFlagsAmbient != 0 || ast.HasSyntacticModifier(node, ast.ModifierFlagsAmbient) {
 		return false
 	}
-	if filepath.Base(ast.GetSourceFileOfNode(node).FileName()) == schemasFileName {
+	if filepath.Base(string(ast.GetSourceFileOfNode(node).FileName())) == schemasFileName {
 		return false
 	}
 	declaration := node.AsPropertyDeclaration()
@@ -211,7 +211,7 @@ var ZodSchemasFileOnlyRule = rule.Rule{
 	Name: "zod-schemas-file-only",
 	Run: func(ctx rule.RuleContext, options any) rule.RuleListeners {
 		opts := utils.UnmarshalOptions[ZodSchemasFileOnlyOptions](options, "zod-schemas-file-only")
-		fileName := ctx.SourceFile.FileName()
+		fileName := string(ctx.SourceFile.FileName())
 		isSchemasFile := filepath.Base(fileName) == schemasFileName
 
 		listeners := rule.RuleListeners{}
@@ -265,7 +265,7 @@ var ZodSchemasFileOnlyRule = rule.Rule{
 				}
 				// The field's declaration already carries the report.
 				if symbol := ctx.TypeChecker.GetSymbolAtLocation(name); symbol != nil {
-					for _, declaration := range symbol.Declarations {
+					for _, declaration := range symbol.Declarations() {
 						if isReportedPropertyDeclaration(ctx.TypeChecker, declaration) {
 							return
 						}
@@ -287,7 +287,7 @@ var ZodSchemasFileOnlyRule = rule.Rule{
 
 			siblings := []string{}
 			for _, sourceFile := range ctx.Program.SourceFiles() {
-				other := sourceFile.FileName()
+				other := string(sourceFile.FileName())
 				if other == fileName || filepath.Base(other) != schemasFileName {
 					continue
 				}

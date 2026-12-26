@@ -1,8 +1,8 @@
 package require_link_signal
 
 import (
-	"github.com/microsoft/typescript-go/shim/ast"
-	"github.com/microsoft/typescript-go/shim/checker"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/checker"
 	"github.com/typescript-eslint/tsgolint/internal/rule"
 	"github.com/typescript-eslint/tsgolint/internal/utils"
 )
@@ -59,7 +59,7 @@ var RequireLinkSignalRule = rule.Rule{
 	Name: "require-link-signal",
 	Run: func(ctx rule.RuleContext, options any) rule.RuleListeners {
 		check := func(node *ast.Node, symbol *ast.Symbol) {
-			if symbol == nil || symbol.ValueDeclaration == nil || !isLinkableParameter(ctx.TypeChecker, symbol.ValueDeclaration) {
+			if symbol == nil || symbol.ValueDeclaration() == nil || !isLinkableParameter(ctx.TypeChecker, symbol.ValueDeclaration()) {
 				return
 			}
 			if !utils.IsAbortSignalType(ctx.TypeChecker.GetTypeAtLocation(node)) || isLinkSignalArgument(node) {

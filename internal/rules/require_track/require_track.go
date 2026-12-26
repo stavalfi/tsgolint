@@ -1,8 +1,8 @@
 package require_track
 
 import (
-	"github.com/microsoft/typescript-go/shim/ast"
-	"github.com/microsoft/typescript-go/shim/checker"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/checker"
 	"github.com/typescript-eslint/tsgolint/internal/oasis"
 	"github.com/typescript-eslint/tsgolint/internal/rule"
 	"github.com/typescript-eslint/tsgolint/internal/utils"
@@ -34,7 +34,7 @@ func extendsDisposable(typeChecker *checker.Checker, class *ast.Node) bool {
 			return false
 		}
 		seen[t] = true
-		if symbol := checker.Type_symbol(t); symbol != nil && symbol.Name == baseClassName {
+		if symbol := checker.Type_symbol(t); symbol != nil && symbol.Name() == baseClassName {
 			return true
 		}
 		for _, base := range checker.Checker_getBaseTypes(typeChecker, t) {

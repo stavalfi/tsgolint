@@ -8,13 +8,13 @@ cd "$repo_root"
 
 # `just init` minus the pnpm steps, which only the e2e suite and `just fmt` need.
 # Guarded because `git am` is not idempotent.
-if [[ ! -f typescript-go/go.mod ]]; then
-  echo ">> initialising typescript-go submodule"
-  # Only the pinned commit: the full typescript-go history makes the clone take minutes.
-  git submodule update --init --depth 1
-  (cd typescript-go && git am --3way --no-gpg-sign ../patches/*.patch)
+if [[ ! -f typescript/tsc/go.mod ]]; then
+  echo ">> initialising typescript submodule"
+  # Only the pinned commit: the full TypeScript history makes the clone take minutes.
+  git submodule update --init --depth 1 typescript
+  (cd typescript && git am --3way --no-gpg-sign ../patches/*.patch)
   mkdir -p internal/collections
-  find ./typescript-go/internal/collections -type f ! -name '*_test.go' \
+  find ./typescript/tsc/internal/collections -type f ! -name '*_test.go' \
     -exec cp {} internal/collections/ \;
 fi
 

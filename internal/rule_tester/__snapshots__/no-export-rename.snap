@@ -1,0 +1,22 @@
+
+[TestNoExportRename/invalid-0 - 1]
+Diagnostic 1: exportRename (1:23 - 1:28)
+Message: Renaming an export with `as` is banned.
+Help: Export the binding under its own name; rename it at its declaration instead.
+   1 | const a = 1; export { a as b };
+     |                       ~~~~~~
+---
+
+[TestNoExportRename/invalid-1 - 1]
+Diagnostic 1: exportRename (1:13 - 1:18)
+Message: Renaming an export with `as` is banned.
+Help: Export the binding under its own name; rename it at its declaration instead.
+   1 | export { a, b as c, type D as E } from './x';
+     |             ~~~~~~
+
+Diagnostic 2: exportRename (1:21 - 1:31)
+Message: Renaming an export with `as` is banned.
+Help: Export the binding under its own name; rename it at its declaration instead.
+   1 | export { a, b as c, type D as E } from './x';
+     |                     ~~~~~~~~~~~
+---

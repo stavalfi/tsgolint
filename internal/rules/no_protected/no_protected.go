@@ -3,7 +3,7 @@ package no_protected
 import (
 	"strings"
 
-	"github.com/microsoft/typescript-go/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
 	"github.com/typescript-eslint/tsgolint/internal/rule"
 )
 
@@ -22,7 +22,7 @@ func buildProtectedMessage() rule.RuleMessage {
 var NoProtectedRule = rule.Rule{
 	Name: "no-protected",
 	Run: func(ctx rule.RuleContext, options any) rule.RuleListeners {
-		if strings.HasSuffix(ctx.SourceFile.FileName(), disposableBaseFile) {
+		if strings.HasSuffix(string(ctx.SourceFile.FileName()), disposableBaseFile) {
 			return rule.RuleListeners{}
 		}
 

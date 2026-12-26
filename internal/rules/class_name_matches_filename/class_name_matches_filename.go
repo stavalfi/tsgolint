@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/microsoft/typescript-go/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
 	"github.com/typescript-eslint/tsgolint/internal/rule"
 )
 
@@ -56,7 +56,7 @@ func asFileName(name string) string {
 var ClassNameMatchesFilenameRule = rule.Rule{
 	Name: "class-name-matches-filename",
 	Run: func(ctx rule.RuleContext, options any) rule.RuleListeners {
-		base := filepath.Base(ctx.SourceFile.FileName())
+		base := filepath.Base(string(ctx.SourceFile.FileName()))
 		expected := expectedName(base)
 		if expected == "" {
 			return rule.RuleListeners{}

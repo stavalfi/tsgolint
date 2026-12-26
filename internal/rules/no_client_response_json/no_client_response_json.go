@@ -1,8 +1,8 @@
 package no_client_response_json
 
 import (
-	"github.com/microsoft/typescript-go/shim/ast"
-	"github.com/microsoft/typescript-go/shim/checker"
+	"github.com/microsoft/TypeScript/tsc/shim/ast"
+	"github.com/microsoft/TypeScript/tsc/shim/checker"
 	"github.com/typescript-eslint/tsgolint/internal/rule"
 	"github.com/typescript-eslint/tsgolint/internal/utils"
 )
@@ -32,7 +32,7 @@ func isClientResponse(typeChecker *checker.Checker, node *ast.Node) bool {
 			return false
 		}
 		seen[t] = true
-		if symbol := checker.Type_symbol(t); symbol != nil && symbol.Name == clientResponseTypeName {
+		if symbol := checker.Type_symbol(t); symbol != nil && symbol.Name() == clientResponseTypeName {
 			return true
 		}
 		for _, part := range utils.UnionTypeParts(t) {
