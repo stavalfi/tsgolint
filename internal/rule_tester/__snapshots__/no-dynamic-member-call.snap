@@ -1,0 +1,40 @@
+
+[TestNoDynamicMemberCall/invalid-0 - 1]
+Diagnostic 1: dynamicMemberCall (1:74 - 1:77)
+Message: A call through a computed member whose key is not one literal cannot be resolved to one declaration.
+Help: Call the member by name, or use a key whose type is a single string, number or unique symbol literal.
+   1 | declare const a: Record<string, { c(): void }>; declare const b: string; a[b].c();
+     |                                                                          ~~~~
+---
+
+[TestNoDynamicMemberCall/invalid-1 - 1]
+Diagnostic 1: dynamicMemberCall (1:72 - 1:75)
+Message: A call through a computed member whose key is not one literal cannot be resolved to one declaration.
+Help: Call the member by name, or use a key whose type is a single string, number or unique symbol literal.
+   1 | declare const a: { x(): void; y(): void }; declare const b: "x" | "y"; a[b]();
+     |                                                                        ~~~~
+---
+
+[TestNoDynamicMemberCall/invalid-2 - 1]
+Diagnostic 1: dynamicMemberCall (1:65 - 1:71)
+Message: A call through a computed member whose key is not one literal cannot be resolved to one declaration.
+Help: Call the member by name, or use a key whose type is a single string, number or unique symbol literal.
+   1 | declare const list: Array<() => void>; declare const i: number; list[i]();
+     |                                                                 ~~~~~~~
+---
+
+[TestNoDynamicMemberCall/invalid-3 - 1]
+Diagnostic 1: dynamicMemberCall (1:81 - 1:84)
+Message: A call through a computed member whose key is not one literal cannot be resolved to one declaration.
+Help: Call the member by name, or use a key whose type is a single string, number or unique symbol literal.
+   1 | declare const a: Record<string, new () => object>; declare const b: string; new a[b]();
+     |                                                                                 ~~~~
+---
+
+[TestNoDynamicMemberCall/invalid-4 - 1]
+Diagnostic 1: dynamicMemberCall (1:80 - 1:83)
+Message: A call through a computed member whose key is not one literal cannot be resolved to one declaration.
+Help: Call the member by name, or use a key whose type is a single string, number or unique symbol literal.
+   1 | declare const a: Record<string, { c?: () => void }>; declare const b: string; (a[b]!).c?.();
+     |                                                                                ~~~~
+---

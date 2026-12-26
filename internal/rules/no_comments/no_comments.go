@@ -15,6 +15,11 @@ import (
 // directives, triple-slash references, and the shebang.
 var toolDirective = regexp.MustCompile(`^\s*(?://|/\*)?\s*(?:oxlint|eslint|prettier|oxfmt|@ts-|/\s*<reference|#!)`)
 
+// A JSDoc whose only content is the `@io-infra <mode>` tag that
+// require-io-infra-tag asks for. The mode itself is require-io-infra-tag's to
+// check, so any single word is allowed here.
+var ioInfraTag = regexp.MustCompile(`^/\*\*[\s*]*@io-infra[ \t]+[^\s*]+[\s*]*\*/$`)
+
 var commentRangeNodeFactory = ast.NewNodeFactory(ast.NodeFactoryHooks{})
 
 func buildNoCommentsMessage() rule.RuleMessage {
@@ -98,7 +103,8 @@ var NoCommentsRule = rule.Rule{
 				runs := []core.TextRange{}
 
 				for _, commentRange := range allComments(ctx.SourceFile) {
-					if toolDirective.MatchString(text[commentRange.Pos():commentRange.End()]) {
+					commentText := text[commentRange.Pos():commentRange.End()]
+					if toolDirective.MatchString(commentText) || ioInfraTag.MatchString(commentText) {
 						continue
 					}
 					widened := wholeLineRange(text, commentRange)

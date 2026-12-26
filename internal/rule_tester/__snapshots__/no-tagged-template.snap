@@ -1,0 +1,24 @@
+
+[TestNoTaggedTemplate/invalid-0 - 1]
+Diagnostic 1: taggedTemplate (1:74 - 1:79)
+Message: Tagged templates are banned.
+Help: Call the function the tag names with explicit arguments.
+   1 | declare function tag(parts: TemplateStringsArray): string; const value = tag`a`;
+     |                                                                          ~~~~~~
+---
+
+[TestNoTaggedTemplate/invalid-1 - 1]
+Diagnostic 1: taggedTemplate (1:124 - 1:139)
+Message: Tagged templates are banned.
+Help: Call the function the tag names with explicit arguments.
+   1 | declare const sql: { (parts: TemplateStringsArray, ...values: unknown[]): string }; declare const n: number; const query = sql`select ${n}`;
+     |                                                                                                                            ~~~~~~~~~~~~~~~~
+---
+
+[TestNoTaggedTemplate/invalid-2 - 1]
+Diagnostic 1: taggedTemplate (1:79 - 1:94)
+Message: Tagged templates are banned.
+Help: Call the function the tag names with explicit arguments.
+   1 | declare const db: { sql(parts: TemplateStringsArray): string }; const query = db.sql`select 1`;
+     |                                                                               ~~~~~~~~~~~~~~~~
+---

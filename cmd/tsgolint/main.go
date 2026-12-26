@@ -30,6 +30,7 @@ import (
 	"github.com/typescript-eslint/tsgolint/internal/rules/link_signal_first_statement"
 	"github.com/typescript-eslint/tsgolint/internal/rules/logger_name_matches_class"
 	"github.com/typescript-eslint/tsgolint/internal/rules/new_only_in_constructor"
+	"github.com/typescript-eslint/tsgolint/internal/rules/no_accessors"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_anonymous_functions"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_array_delete"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_array_length_assignment"
@@ -46,6 +47,7 @@ import (
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_deprecated"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_dispose_assignment"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_duplicate_type_constituents"
+	"github.com/typescript-eslint/tsgolint/internal/rules/no_dynamic_member_call"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_export_rename"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_floating_promises"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_for_in_array"
@@ -71,6 +73,7 @@ import (
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_static_with_this_args"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_string_error"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_string_raw"
+	"github.com/typescript-eslint/tsgolint/internal/rules/no_tagged_template"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_tracked_close"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_unnecessary_boolean_literal_compare"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_unnecessary_condition"
@@ -124,6 +127,7 @@ import (
 	"github.com/typescript-eslint/tsgolint/internal/rules/require_catch_binding"
 	"github.com/typescript-eslint/tsgolint/internal/rules/require_constant_env_key"
 	"github.com/typescript-eslint/tsgolint/internal/rules/require_fs_utf8"
+	"github.com/typescript-eslint/tsgolint/internal/rules/require_io_infra_tag"
 	"github.com/typescript-eslint/tsgolint/internal/rules/require_it_timeout"
 	"github.com/typescript-eslint/tsgolint/internal/rules/require_link_signal"
 	"github.com/typescript-eslint/tsgolint/internal/rules/require_logger_child_in_super"
@@ -250,6 +254,10 @@ var allRules = []rule.Rule{
 	no_single_use_const.NoSingleUseConstRule,
 	no_export_rename.NoExportRenameRule,
 	no_string_raw.NoStringRawRule,
+	no_accessors.NoAccessorsRule,
+	no_dynamic_member_call.NoDynamicMemberCallRule,
+	no_tagged_template.NoTaggedTemplateRule,
+	require_io_infra_tag.RequireIoInfraTagRule,
 	no_tracked_close.NoTrackedCloseRule,
 	require_access_modifiers.RequireAccessModifiersRule,
 	require_catch_binding.RequireCatchBindingRule,

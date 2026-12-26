@@ -1,0 +1,54 @@
+
+[TestNoAccessors/invalid-0 - 1]
+Diagnostic 1: accessor (1:15 - 1:19)
+Message: Accessors are banned: a property read or write that runs code cannot be told apart from a plain field.
+Help: Turn the accessor into a method and call it at every read and write site.
+   1 | class A { get value(): number { return 1; } }
+     |               ~~~~~
+---
+
+[TestNoAccessors/invalid-1 - 1]
+Diagnostic 1: accessor (1:15 - 1:19)
+Message: Accessors are banned: a property read or write that runs code cannot be told apart from a plain field.
+Help: Turn the accessor into a method and call it at every read and write site.
+   1 | class A { set value(next: number) {} }
+     |               ~~~~~
+---
+
+[TestNoAccessors/invalid-2 - 1]
+Diagnostic 1: accessor (1:22 - 1:26)
+Message: Accessors are banned: a property read or write that runs code cannot be told apart from a plain field.
+Help: Turn the accessor into a method and call it at every read and write site.
+   1 | class A { static get value(): number { return 1; } }
+     |                      ~~~~~
+---
+
+[TestNoAccessors/invalid-3 - 1]
+Diagnostic 1: accessor (1:17 - 1:21)
+Message: Accessors are banned: a property read or write that runs code cannot be told apart from a plain field.
+Help: Turn the accessor into a method and call it at every read and write site.
+   1 | const a = { get value(): number { return 1; }, set value(next: number) {} };
+     |                 ~~~~~
+
+Diagnostic 2: accessor (1:52 - 1:56)
+Message: Accessors are banned: a property read or write that runs code cannot be told apart from a plain field.
+Help: Turn the accessor into a method and call it at every read and write site.
+   1 | const a = { get value(): number { return 1; }, set value(next: number) {} };
+     |                                                    ~~~~~
+---
+
+[TestNoAccessors/invalid-4 - 1]
+Diagnostic 1: accessor (1:23 - 1:27)
+Message: Accessors are banned: a property read or write that runs code cannot be told apart from a plain field.
+Help: Turn the accessor into a method and call it at every read and write site.
+   1 | const A = class { get value(): number { return 1; } };
+     |                       ~~~~~
+---
+
+[TestNoAccessors/invalid-5 - 1]
+Diagnostic 1: autoAccessor (1:20 - 1:24)
+Message: `accessor` fields are banned: they declare a getter and a setter.
+Help: Declare a plain field.
+   1 | class A { accessor value = 1; }
+     |                    ~~~~~
+---
