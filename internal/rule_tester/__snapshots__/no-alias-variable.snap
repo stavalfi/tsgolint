@@ -1,0 +1,71 @@
+
+[TestNoAliasVariable/invalid-0 - 1]
+Diagnostic 1: aliasVariable (1:34 - 1:34)
+Message: 'y' is only another name for 'x.a'.
+Help: Please write 'x.a' in full in every place. Splitting the source into aliases blocks code analysis tools from understanding exactly what we do with the source.
+   1 | const x = { a: { b: 1 } }; const y = x.a; const z = y.b;
+     |                                  ~
+
+Diagnostic 2: aliasVariable (1:49 - 1:49)
+Message: 'z' is only another name for 'y.b'.
+Help: Please write 'y.b' in full in every place. Splitting the source into aliases blocks code analysis tools from understanding exactly what we do with the source.
+   1 | const x = { a: { b: 1 } }; const y = x.a; const z = y.b;
+     |                                                 ~
+---
+
+[TestNoAliasVariable/invalid-1 - 1]
+Diagnostic 1: aliasVariable (1:55 - 1:55)
+Message: 'y' is only another name for 'this.#a.b'.
+Help: Please write 'this.#a.b' in full in every place. Splitting the source into aliases blocks code analysis tools from understanding exactly what we do with the source.
+   1 | class Reader { readonly #a = { b: 1 }; read() { const y = this.#a.b; return y; } }
+     |                                                       ~
+---
+
+[TestNoAliasVariable/invalid-2 - 1]
+Diagnostic 1: aliasVariable (1:47 - 1:47)
+Message: 'y' is only another name for 'x.a?.b'.
+Help: Please write 'x.a?.b' in full in every place. Splitting the source into aliases blocks code analysis tools from understanding exactly what we do with the source.
+   1 | declare const x: { a?: { b: string } }; const y = x.a?.b;
+     |                                               ~
+---
+
+[TestNoAliasVariable/invalid-3 - 1]
+Diagnostic 1: aliasVariable (1:47 - 1:47)
+Message: 'y' is only another name for '(x.a!.b as string)'.
+Help: Please write '(x.a!.b as string)' in full in every place. Splitting the source into aliases blocks code analysis tools from understanding exactly what we do with the source.
+   1 | declare const x: { a?: { b: string } }; const y = (x.a!.b as string);
+     |                                               ~
+---
+
+[TestNoAliasVariable/invalid-4 - 1]
+Diagnostic 1: aliasVariable (1:51 - 1:51)
+Message: 'y' is only another name for 'x.a'.
+Help: Please write 'x.a' in full in every place. Splitting the source into aliases blocks code analysis tools from understanding exactly what we do with the source.
+   1 | function run({ x }: { x: { a: string } }) { const y: string = x.a; return y; }
+     |                                                   ~
+---
+
+[TestNoAliasVariable/invalid-5 - 1]
+Diagnostic 1: aliasVariable (1:64 - 1:64)
+Message: 'y' is only another name for 'x.a'.
+Help: Please write 'x.a' in full in every place. Splitting the source into aliases blocks code analysis tools from understanding exactly what we do with the source.
+   1 | declare const xs: { a: string }[]; for (const x of xs) { const y = x.a; }
+     |                                                                ~
+---
+
+[TestNoAliasVariable/invalid-6 - 1]
+Diagnostic 1: aliasVariable (1:27 - 1:27)
+Message: 'y' is only another name for 'x.a'.
+Help: Please write 'x.a' in full in every place. Splitting the source into aliases blocks code analysis tools from understanding exactly what we do with the source.
+   1 | const x = { a: 1 }; const y = x.a; const other = { a: 2 }; other.a = 3;
+     |                           ~
+---
+
+[TestNoAliasVariable/invalid-7 - 1]
+Diagnostic 1: aliasVariable (12:7 - 12:12)
+Message: 'client' is only another name for 'connection.client.withAbortSignal(signal)'.
+Help: Please write 'connection.client.withAbortSignal(signal)' in full in every place. Splitting the source into aliases blocks code analysis tools from understanding exactly what we do with the source.
+  11 | declare const signal: AbortSignal;
+  12 | const client = connection.client.withAbortSignal(signal); client.get("a");
+     |       ~~~~~~
+---

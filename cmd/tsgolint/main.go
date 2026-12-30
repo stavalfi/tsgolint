@@ -31,6 +31,7 @@ import (
 	"github.com/typescript-eslint/tsgolint/internal/rules/logger_name_matches_class"
 	"github.com/typescript-eslint/tsgolint/internal/rules/new_only_in_constructor"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_accessors"
+	"github.com/typescript-eslint/tsgolint/internal/rules/no_alias_variable"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_anonymous_functions"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_array_delete"
 	"github.com/typescript-eslint/tsgolint/internal/rules/no_array_length_assignment"
@@ -233,6 +234,7 @@ var allRules = []rule.Rule{
 	class_name_matches_filename.ClassNameMatchesFilenameRule,
 	link_signal_first_statement.LinkSignalFirstStatementRule,
 	logger_name_matches_class.LoggerNameMatchesClassRule,
+	no_alias_variable.NoAliasVariableRule,
 	no_anonymous_functions.NoAnonymousFunctionsRule,
 	new_only_in_constructor.NewOnlyInConstructorRule,
 	no_async_global_functions.NoAsyncGlobalFunctionsRule,
