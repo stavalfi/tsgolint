@@ -1,0 +1,115 @@
+
+[TestRequireRedisAbortSignal/invalid-0 - 1]
+Diagnostic 1: missingAbortSignal (20:1 - 20:15)
+Message: This redis command has no abort signal, so nothing can cancel the command.
+Help: Call the command on '<client>.withAbortSignal(signal)', or on a const that holds '<client>.withAbortSignal(signal)'.
+  19 | declare const cache: { get(key: string): string };
+  20 | client.get("a");
+     | ~~~~~~~~~~~~~~~
+---
+
+[TestRequireRedisAbortSignal/invalid-1 - 1]
+Diagnostic 1: missingAbortSignal (20:1 - 20:26)
+Message: This redis command has no abort signal, so nothing can cancel the command.
+Help: Call the command on '<client>.withAbortSignal(signal)', or on a const that holds '<client>.withAbortSignal(signal)'.
+  19 | declare const cache: { get(key: string): string };
+  20 | connection.client.get("a");
+     | ~~~~~~~~~~~~~~~~~~~~~~~~~~
+---
+
+[TestRequireRedisAbortSignal/invalid-2 - 1]
+Diagnostic 1: missingAbortSignal (20:1 - 20:32)
+Message: This redis command has no abort signal, so nothing can cancel the command.
+Help: Call the command on '<client>.withAbortSignal(signal)', or on a const that holds '<client>.withAbortSignal(signal)'.
+  19 | declare const cache: { get(key: string): string };
+  20 | connection.client.scanIterator();
+     | ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+---
+
+[TestRequireRedisAbortSignal/invalid-3 - 1]
+Diagnostic 1: missingAbortSignal (20:1 - 20:35)
+Message: This redis command has no abort signal, so nothing can cancel the command.
+Help: Call the command on '<client>.withAbortSignal(signal)', or on a const that holds '<client>.withAbortSignal(signal)'.
+  19 | declare const cache: { get(key: string): string };
+  20 | client.withTypeMapping({}).get("a");
+     | ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+---
+
+[TestRequireRedisAbortSignal/invalid-4 - 1]
+Diagnostic 1: missingAbortSignal (20:34 - 20:47)
+Message: This redis command has no abort signal, so nothing can cancel the command.
+Help: Call the command on '<client>.withAbortSignal(signal)', or on a const that holds '<client>.withAbortSignal(signal)'.
+  19 | declare const cache: { get(key: string): string };
+  20 | const plain = connection.client; plain.get("a"); plain.set("a", "b");
+     |                                  ~~~~~~~~~~~~~~
+
+Diagnostic 2: missingAbortSignal (20:50 - 20:68)
+Message: This redis command has no abort signal, so nothing can cancel the command.
+Help: Call the command on '<client>.withAbortSignal(signal)', or on a const that holds '<client>.withAbortSignal(signal)'.
+  19 | declare const cache: { get(key: string): string };
+  20 | const plain = connection.client; plain.get("a"); plain.set("a", "b");
+     |                                                  ~~~~~~~~~~~~~~~~~~~
+---
+
+[TestRequireRedisAbortSignal/invalid-5 - 1]
+Diagnostic 1: missingAbortSignal (20:61 - 20:74)
+Message: This redis command has no abort signal, so nothing can cancel the command.
+Help: Call the command on '<client>.withAbortSignal(signal)', or on a const that holds '<client>.withAbortSignal(signal)'.
+  19 | declare const cache: { get(key: string): string };
+  20 | let bound = client.withAbortSignal(signal); bound = client; bound.get("a");
+     |                                                             ~~~~~~~~~~~~~~
+---
+
+[TestRequireRedisAbortSignal/invalid-6 - 1]
+Diagnostic 1: missingAbortSignal (20:1 - 20:27)
+Message: This redis command has no abort signal, so nothing can cancel the command.
+Help: Call the command on '<client>.withAbortSignal(signal)', or on a const that holds '<client>.withAbortSignal(signal)'.
+  19 | declare const cache: { get(key: string): string };
+  20 | client.duplicate().get("a");
+     | ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+---
+
+[TestRequireRedisAbortSignal/invalid-7 - 1]
+Diagnostic 1: missingAbortSignal (20:1 - 20:51)
+Message: This redis command has no abort signal, so nothing can cancel the command.
+Help: Call the command on '<client>.withAbortSignal(signal)', or on a const that holds '<client>.withAbortSignal(signal)'.
+  19 | declare const cache: { get(key: string): string };
+  20 | client.withAbortSignal(signal).duplicate().get("a");
+     | ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+---
+
+[TestRequireRedisAbortSignal/invalid-8 - 1]
+Diagnostic 1: missingAbortSignal (20:1 - 20:18)
+Message: This redis command has no abort signal, so nothing can cancel the command.
+Help: Call the command on '<client>.withAbortSignal(signal)', or on a const that holds '<client>.withAbortSignal(signal)'.
+  19 | declare const cache: { get(key: string): string };
+  20 | client["get"]("a");
+     | ~~~~~~~~~~~~~~~~~~
+---
+
+[TestRequireRedisAbortSignal/invalid-9 - 1]
+Diagnostic 1: missingAbortSignal (20:51 - 20:65)
+Message: This redis command has no abort signal, so nothing can cancel the command.
+Help: Call the command on '<client>.withAbortSignal(signal)', or on a const that holds '<client>.withAbortSignal(signal)'.
+  19 | declare const cache: { get(key: string): string };
+  20 | declare const maybe: RedisClientType | undefined; maybe?.get("a");
+     |                                                   ~~~~~~~~~~~~~~~
+---
+
+[TestRequireRedisAbortSignal/invalid-10 - 1]
+Diagnostic 1: missingAbortSignal (20:61 - 20:74)
+Message: This redis command has no abort signal, so nothing can cancel the command.
+Help: Call the command on '<client>.withAbortSignal(signal)', or on a const that holds '<client>.withAbortSignal(signal)'.
+  19 | declare const cache: { get(key: string): string };
+  20 | function read<T extends RedisClientType>(redis: T) { return redis.get("a"); }
+     |                                                             ~~~~~~~~~~~~~~
+---
+
+[TestRequireRedisAbortSignal/invalid-11 - 1]
+Diagnostic 1: missingAbortSignal (20:75 - 20:95)
+Message: This redis command has no abort signal, so nothing can cancel the command.
+Help: Call the command on '<client>.withAbortSignal(signal)', or on a const that holds '<client>.withAbortSignal(signal)'.
+  19 | declare const cache: { get(key: string): string };
+  20 | class Store { readonly #client: RedisClientType = client; read() { return this.#client.get("a"); } }
+     |                                                                           ~~~~~~~~~~~~~~~~~~~~~
+---
