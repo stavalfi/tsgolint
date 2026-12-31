@@ -1,5 +1,5 @@
 {
-  "name": "@stavalfi/tsgolint",
+  "name": "tsgolint-plus",
   "version": "0.0.0-set-by-publish-sh-at-pack-time",
   "description": "Oasis fork of tsgolint — bundles every supported platform binary.",
   "license": "MIT",

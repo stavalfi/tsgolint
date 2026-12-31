@@ -1,6 +1,6 @@
-# Publishes @stavalfi/tsgolint to npm through trusted publishing (OIDC) — no
+# Publishes tsgolint-plus to npm through trusted publishing (OIDC) — no
 # token, no 2FA. npm trusts this exact repo + workflow file name, configured on
-# npmjs.com -> @stavalfi/tsgolint -> Settings -> Trusted Publisher.
+# npmjs.com -> tsgolint-plus -> Settings -> Trusted Publisher.
 name: publish
 
 on:

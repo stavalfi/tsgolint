@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # publish.sh — build this fork and publish the npm/poc package to npm as
-# @stavalfi/tsgolint, consumed by the poc monorepo through an npm alias.
+# tsgolint-plus, consumed by the poc monorepo under that name.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -19,7 +19,7 @@ if [[ ! -f typescript/tsc/go.mod ]]; then
 fi
 
 version="$(git describe --tags --abbrev=0 --match 'v*' | sed 's/^v//')-$(git rev-parse HEAD)"
-tarball="stavalfi-tsgolint-${version}.tgz"
+tarball="tsgolint-plus-${version}.tgz"
 
 stage="$(mktemp -d)/package"
 trap 'rm -rf "$(dirname "$stage")"' EXIT
@@ -46,4 +46,4 @@ tar -czf "$out" -C "$(dirname "$stage")" package
 npm publish "$out" --access public --tag latest
 
 echo
-echo "poc package.json -> \"oxlint-tsgolint\": \"npm:@stavalfi/tsgolint@${version}\""
+echo "poc package.json -> \"tsgolint-plus\": \"${version}\""
